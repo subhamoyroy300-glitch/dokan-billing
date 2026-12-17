@@ -194,7 +194,51 @@ function ledgerFor(k){
  return{rows,sum:`${t('taken')} ${money(taken)}, ${t('paidOn')} ${money(paid)}`,bal:lab(taken-paid),name:last.cname||t('noName'),phone:last.cphone||''};
 }
 const waNum=p=>{p=(p||'').replace(/\D/g,'');return p.length===10?'91'+p:p};
-function khataWA(k){
+function khataA4(k){
+ const own=bills.filter(b=>ckey(b)===k),ps=pays().filter(p=>p.k===k),L=ledgerFor(k),W=1240,rowH=58;
+ const bal=own.reduce((s,b)=>s+b.due,0)-ps.reduce((s,p)=>s+p.a,0);
+ const taken=own.reduce((s,b)=>s+b.total,0)+ps.filter(p=>p.a<0).reduce((s,p)=>s-p.a,0),paid=taken-bal;
+ const H=Math.max(1754,1500+L.rows.length*rowH),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ const C={m:'#7a1230',m2:'#b0203f',o:'#e8892b',gold:'#d4a640',teal:'#0f7c78',green:'#1e8a4f',red:'#c62828',ink:'#2a1a1f',mut:'#7c6a6e',rose:'#fdecef',cream:'#fff8ea',sky:'#e6f4f3'};
+ const F=(z,w=700)=>`${w} ${z}px "Hind Siliguri",sans-serif`;
+ const rr=(x,y,w,h,r,fill,stroke,lw=3)=>{g.beginPath();g.roundRect(x,y,w,h,r);if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw;g.stroke()}};
+ const tx=(s,x,y,z=30,col=C.ink,a='left',m=1000,w=700)=>{g.font=F(z,w);g.fillStyle=col;g.textAlign=a;g.fillText(s,x,y,m)};
+ const lin=(x0,y0,x1,y1,st)=>{const gr=g.createLinearGradient(x0,y0,x1,y1);st.forEach((s,i)=>gr.addColorStop(i/(st.length-1),s));return gr};
+ g.fillStyle=lin(0,0,W,H,['#fffaf2','#fff4f6','#f3fbfa']);g.fillRect(0,0,W,H);
+ g.globalAlpha=.08;[[1120,120,260,C.gold],[90,H-160,220,C.teal]].forEach(([x,y,r,col])=>{g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=col;g.fill()});g.globalAlpha=1;
+ rr(40,40,W-80,280,36,lin(40,40,W-40,320,[C.m,C.m2,C.o]));
+ g.globalAlpha=.12;for(let i=0;i<6;i++){g.beginPath();g.arc(W-150,180,40+i*34,0,7);g.strokeStyle='#fff';g.lineWidth=3;g.stroke()}g.globalAlpha=1;
+ g.beginPath();g.arc(170,180,78,0,7);g.fillStyle=lin(92,102,248,258,['#fff1c4',C.gold]);g.fill();
+ const shop=$('shop').value.trim()||t('khataStmt');tx(shop[0],170,212,86,C.m,'center',140,800);tx(shop,290,175,62,'#fff','left',760,800);
+ if($('sphone').value)tx('📞 '+$('sphone').value,290,240,32,'#ffe9b8','left',700,600);
+ rr(W-330,250,250,52,26,'#ffffff33');tx('📒 '+t('khataStmt'),W-205,286,28,'#fff','center',230);
+ let y=360;
+ rr(60,y,540,170,24,C.rose,'#f3c3cd');tx('👤 '+t('customer'),90,y+48,26,C.m2,'left',480);tx(L.name,90,y+102,40,C.ink,'left',480,800);tx(L.phone?'📱 '+L.phone:'',90,y+146,28,C.mut,'left',480,600);
+ rr(640,y,540,170,24,C.cream,'#f0d9a2');tx('📅 '+t('date'),670,y+48,26,'#a36b00','left',480);tx(dstr(Date.now()),670,y+102,40,C.ink,'left',480,800);tx(`${own.length} ${t('bills').trim()}`,670,y+146,28,C.mut,'left',480,600);
+ y+=210;rr(60,y,W-120,70,18,lin(60,0,W-60,0,[C.teal,'#14a39d']));tx(t('date')+' / '+t('item'),110,y+46,28,'#fff');tx(t('price'),1150,y+46,28,'#fff','right');y+=80;
+ L.rows.forEach((x,n)=>{const pay=x[2].startsWith('−');rr(60,y,W-120,rowH-6,14,n%2?C.sky:'#ffffff',n%2?null:'#e6efee',2);
+  g.beginPath();g.arc(92,y+26,10,0,7);g.fillStyle=pay?C.green:C.m2;g.fill();
+  tx(x[1],120,y+37,28,C.ink,'left',800,600);tx(x[2],1150,y+37,30,pay?C.green:C.m,'right',260,800);y+=rowH});
+ y+=24;const bh=330;
+ rr(60,y,540,bh,28,'#ffffffaa','#eadfcf',2);tx(bal>0?'🕓':'✅',330,y+bh/2-10,90,C.ink,'center');tx(bal>0?t('stDue'):bal<0?t('adv'):t('allClear'),330,y+bh/2+60,36,bal>0?C.red:C.green,'center',480,800);
+ rr(640,y,540,bh,28,'#ffffff',C.gold,4);
+ tx('🛒 '+t('taken'),674,y+64,30,C.mut,'left',300,600);tx(money(taken),1146,y+64,32,C.m,'right',240);
+ tx('✅ '+t('totalPaid'),674,y+124,30,C.mut,'left',300,600);tx(money(paid),1146,y+124,32,C.green,'right',240);
+ rr(660,y+170,500,120,22,bal>0?lin(660,0,1160,0,[C.m,C.m2]):lin(660,0,1160,0,[C.green,'#2fae6a']));
+ tx(bal>0?t('due'):bal<0?t('adv'):t('allClear'),690,y+243,34,'#ffe9b8','left',220);tx(money(Math.abs(bal)),1130,y+248,54,'#fff','right',300,800);
+ y+=bh+40;
+ rr(40,y,W-80,110,30,lin(40,0,W-40,0,[C.teal,C.m2,C.o]));tx('🙏 '+t('thanks'),W/2,y+70,40,'#fff','center',1000,800);
+ const out=document.createElement('canvas');out.width=W;out.height=Math.max(1754,y+150);const o=out.getContext('2d');o.fillStyle='#fffaf2';o.fillRect(0,0,W,out.height);o.drawImage(c,0,0);return out;
+}
+async function shareImg(c,fallback){
+ try{await document.fonts.load('700 30px "Hind Siliguri"','বিল')}catch{}
+ c.toBlob(async blob=>{const file=new File([blob],'bill.png',{type:'image/png'});
+  if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(err){if(err.name==='AbortError')return}}
+  if(fallback)return fallback();
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='bill.png';a.click();setMsg('dlMsg')});
+}
+function khataWA(k){shareImg(khataA4(k),()=>khataText(k))}
+function khataText(k){
  const own=bills.filter(b=>ckey(b)===k),ps=pays().filter(p=>p.k===k),L=ledgerFor(k),shop=$('shop').value.trim(),ph=$('sphone').value.trim();
  const day=id=>new Date(id).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}),line='━━━━━━━━━━━━━━━━';
  const ev=[...own.map(b=>({id:b.id,b})),...ps.map(p=>({id:p.id,p}))].sort((a,b)=>a.id-b.id),groups=[];
