@@ -1,0 +1,10 @@
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {initializeFirestore,persistentLocalCache} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+export * from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {config,ADMIN} from "./firebase-config.js";
+const app=initializeApp(config),auth=getAuth(app);
+export const db=initializeFirestore(app,{localCache:persistentLocalCache()});
+export {ADMIN};
+export const login=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>alert('Login holo na: '+e.code));
+export const watch=f=>onAuthStateChanged(auth,f);
