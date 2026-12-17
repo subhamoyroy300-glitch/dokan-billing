@@ -129,6 +129,10 @@ nav button.on{color:var(--maroon);box-shadow:inset 0 3px var(--gold)}
   <div class="g"><button class="gold" id="bk" data-t="backup"></button><label class="ghost" style="display:grid;place-items:center;border:1px solid var(--line);border-radius:10px;font-weight:600;cursor:pointer"><span data-t="restore"></span><input id="rs" type="file" accept=".json" hidden></label></div>
  </div>
  <div class="card stack">
+  <h2 data-t="paperT"></h2>
+  <div class="g"><button class="ghost" data-paper="58">58 mm (2")</button><button class="ghost" data-paper="80">80 mm (3")</button></div>
+ </div>
+ <div class="card stack">
   <h2 data-t="pinT"></h2>
   <div class="g"><input id="newpin" type="password" inputmode="numeric" data-tp="newPin"><button class="pri" id="setpin" data-t="setPin"></button></div>
  </div>
@@ -149,8 +153,8 @@ nav button.on{color:var(--maroon);box-shadow:inset 0 3px var(--gold)}
 
 <script>
 const L={
-bn:{tBill:'নতুন বিল',tOld:'পুরনো বিল',tKhata:'খাতা',tRep:'রিপোর্ট',tSet:'সেটিংস',customer:'কাস্টমার',custName:'কাস্টমারের নাম',mobile:'মোবাইল নম্বর',items:'জিনিস',itemName:'জিনিসের নাম',qty:'পরিমাণ',rate:'দর ₹',add:'+ যোগ',noItems:'এখনও কিছু যোগ হয়নি',payment:'টাকা',discount:'ছাড় ₹',paid:'জমা ₹',total:'মোট',thisBill:'এই বিলে',due:'বাকি',adv:'অগ্রিম জমা',otherAcc:'আগের হিসাব',khataTotal:'খাতার মোট',paidOn:'জমা',finish:'শেষ করুন',save:'সেভ করুন',saved:'বিল সেভ হয়েছে',saveFail:'এই ফোনে সেভ করা গেল না',print:'থার্মাল প্রিন্ট',whatsapp:'WhatsApp',newB:'নতুন বিল',searchBills:'নাম, নম্বর, জিনিস বা তারিখ খুঁজুন',searchCust:'কাস্টমার খুঁজুন',edit:'এডিট',del:'মুছুন',delConfirm:'এই বিলটা মুছে ফেলবেন?',deleted:'বিল মুছে ফেলা হয়েছে',noBills:'কোনো বিল পাওয়া যায়নি',noCust:'কোনো কাস্টমার পাওয়া যায়নি',received:'টাকা পেলাম',lent:'ধার দিলাম',amount:'টাকার পরিমাণ',today:'আজকের বিক্রি',totalDue:'মোট বাকি',totalAdv:'মোট অগ্রিম জমা',month:'এই মাসে',bills:'টা বিল',sale:'বিক্রি',allSale:'মোট বিক্রি',soldToday:'আজ বিক্রি হওয়া মাল',soldMonth:'এই মাসে বিক্রি হওয়া মাল',pcs:'টা',shopInfo:'দোকানের তথ্য',shopName:'দোকানের নাম',shopPhone:'দোকানের ফোন',backupT:'ব্যাকআপ',backup:'ব্যাকআপ নিন',restore:'ব্যাকআপ ফেরান',pinT:'PIN লক',newPin:'নতুন PIN',setPin:'PIN সেট করুন',pinSet:'PIN সেট হয়েছে',pin4:'অন্তত ৪ সংখ্যা',wrongPin:'ভুল PIN',enterPin:'PIN দিন',open:'খুলুন',notBackup:'এই ফাইলটা ব্যাকআপ নয়',needItems:'আগে জিনিস যোগ করুন',needFields:'জিনিসের নাম, পরিমাণ আর দর লিখুন',editing:'বিল এডিট হচ্ছে',cancelEdit:'বাতিল',bill:'বিল',noName:'নাম ছাড়া',thanks:'ধন্যবাদ, আবার আসবেন',date:'তারিখ',item:'জিনিস',price:'দাম',dlMsg:'বিলের ছবি ডাউনলোড হয়েছে, WhatsApp-এ সংযুক্ত করুন',onlyAdmin:'শুধু মালিক (admin) বিল মুছতে পারবেন',login:'Google দিয়ে লগইন',wait:'অ্যাডমিনের অনুমতির জন্য অপেক্ষা করুন',shopDefault:'আপনার দোকানের নাম',lastBills:'শেষ বিলগুলো',sure:'নিশ্চিত? আবার চাপুন',history:'আগের হিসাব (তারিখ অনুযায়ী)',taken:'মোট নেওয়া',account:'লগইন',owner:'মালিক',staff:'কর্মচারী'},
-en:{tBill:'New bill',tOld:'Old bills',tKhata:'Khata',tRep:'Report',tSet:'Settings',customer:'Customer',custName:'Customer name',mobile:'Mobile number',items:'Items',itemName:'Item name',qty:'Qty',rate:'Rate ₹',add:'+ Add',noItems:'No items added yet',payment:'Payment',discount:'Discount ₹',paid:'Paid ₹',total:'Total',thisBill:'This bill',due:'Due',adv:'Advance',otherAcc:'Earlier balance',khataTotal:'Khata total',paidOn:'Paid',finish:'Finish',save:'Save bill',saved:'Bill saved',saveFail:'Could not save on this phone',print:'Thermal print',whatsapp:'WhatsApp',newB:'New bill',searchBills:'Search name, number, item or date',searchCust:'Search customer',edit:'Edit',del:'Delete',delConfirm:'Delete this bill?',deleted:'Bill deleted',noBills:'No bills found',noCust:'No customers found',received:'Got money',lent:'Gave credit',amount:'Amount',today:"Today's sales",totalDue:'Total due',totalAdv:'Total advance',month:'This month',bills:' bills',sale:'sales',allSale:'All-time sales',soldToday:'Sold today',soldMonth:'Sold this month',pcs:'pcs',shopInfo:'Shop details',shopName:'Shop name',shopPhone:'Shop phone',backupT:'Backup',backup:'Download backup',restore:'Restore backup',pinT:'PIN lock',newPin:'New PIN',setPin:'Set PIN',pinSet:'PIN set',pin4:'At least 4 digits',wrongPin:'Wrong PIN',enterPin:'Enter PIN',open:'Open',notBackup:'This file is not a backup',needItems:'Add an item first',needFields:'Enter item name, qty and rate',editing:'Editing bill',cancelEdit:'Cancel',bill:'Bill',noName:'No name',thanks:'Thank you, visit again',date:'Date',item:'Item',price:'Amount',dlMsg:'Bill image downloaded, attach it in WhatsApp',onlyAdmin:'Only the owner (admin) can delete bills',login:'Sign in with Google',wait:'Waiting for admin permission',shopDefault:'Your shop name',lastBills:'Recent bills',sure:'Sure? Tap again',history:'Earlier account (by date)',taken:'Total taken',account:'Signed in',owner:'owner',staff:'staff'}};
+bn:{tBill:'নতুন বিল',tOld:'পুরনো বিল',tKhata:'খাতা',tRep:'রিপোর্ট',tSet:'সেটিংস',customer:'কাস্টমার',custName:'কাস্টমারের নাম',mobile:'মোবাইল নম্বর',items:'জিনিস',itemName:'জিনিসের নাম',qty:'পরিমাণ',rate:'দর ₹',add:'+ যোগ',noItems:'এখনও কিছু যোগ হয়নি',payment:'টাকা',discount:'ছাড় ₹',paid:'জমা ₹',total:'মোট',thisBill:'এই বিলে',due:'বাকি',adv:'অগ্রিম জমা',otherAcc:'আগের হিসাব',khataTotal:'খাতার মোট',paidOn:'জমা',finish:'শেষ করুন',save:'সেভ করুন',saved:'বিল সেভ হয়েছে',saveFail:'এই ফোনে সেভ করা গেল না',print:'থার্মাল প্রিন্ট',whatsapp:'WhatsApp',newB:'নতুন বিল',searchBills:'নাম, নম্বর, জিনিস বা তারিখ খুঁজুন',searchCust:'কাস্টমার খুঁজুন',edit:'এডিট',del:'মুছুন',delConfirm:'এই বিলটা মুছে ফেলবেন?',deleted:'বিল মুছে ফেলা হয়েছে',noBills:'কোনো বিল পাওয়া যায়নি',noCust:'কোনো কাস্টমার পাওয়া যায়নি',received:'টাকা পেলাম',lent:'ধার দিলাম',amount:'টাকার পরিমাণ',today:'আজকের বিক্রি',totalDue:'মোট বাকি',totalAdv:'মোট অগ্রিম জমা',month:'এই মাসে',bills:'টা বিল',sale:'বিক্রি',allSale:'মোট বিক্রি',soldToday:'আজ বিক্রি হওয়া মাল',soldMonth:'এই মাসে বিক্রি হওয়া মাল',pcs:'টা',shopInfo:'দোকানের তথ্য',shopName:'দোকানের নাম',shopPhone:'দোকানের ফোন',backupT:'ব্যাকআপ',backup:'ব্যাকআপ নিন',restore:'ব্যাকআপ ফেরান',pinT:'PIN লক',newPin:'নতুন PIN',setPin:'PIN সেট করুন',pinSet:'PIN সেট হয়েছে',pin4:'অন্তত ৪ সংখ্যা',wrongPin:'ভুল PIN',enterPin:'PIN দিন',open:'খুলুন',notBackup:'এই ফাইলটা ব্যাকআপ নয়',needItems:'আগে জিনিস যোগ করুন',needFields:'জিনিসের নাম, পরিমাণ আর দর লিখুন',editing:'বিল এডিট হচ্ছে',cancelEdit:'বাতিল',bill:'বিল',noName:'নাম ছাড়া',thanks:'ধন্যবাদ, আবার আসবেন',date:'তারিখ',item:'জিনিস',price:'দাম',dlMsg:'বিলের ছবি ডাউনলোড হয়েছে, WhatsApp-এ সংযুক্ত করুন',onlyAdmin:'শুধু মালিক (admin) বিল মুছতে পারবেন',login:'Google দিয়ে লগইন',wait:'অ্যাডমিনের অনুমতির জন্য অপেক্ষা করুন',shopDefault:'আপনার দোকানের নাম',lastBills:'শেষ বিলগুলো',sure:'নিশ্চিত? আবার চাপুন',history:'আগের হিসাব (তারিখ অনুযায়ী)',paperT:'থার্মাল প্রিন্টার কাগজ',rawbtHelp:'প্রিন্ট হয়নি? RawBT অ্যাপ খুলে প্রিন্টার বেছে নিন, তারপর আবার চাপুন',taken:'মোট নেওয়া',account:'লগইন',owner:'মালিক',staff:'কর্মচারী'},
+en:{tBill:'New bill',tOld:'Old bills',tKhata:'Khata',tRep:'Report',tSet:'Settings',customer:'Customer',custName:'Customer name',mobile:'Mobile number',items:'Items',itemName:'Item name',qty:'Qty',rate:'Rate ₹',add:'+ Add',noItems:'No items added yet',payment:'Payment',discount:'Discount ₹',paid:'Paid ₹',total:'Total',thisBill:'This bill',due:'Due',adv:'Advance',otherAcc:'Earlier balance',khataTotal:'Khata total',paidOn:'Paid',finish:'Finish',save:'Save bill',saved:'Bill saved',saveFail:'Could not save on this phone',print:'Thermal print',whatsapp:'WhatsApp',newB:'New bill',searchBills:'Search name, number, item or date',searchCust:'Search customer',edit:'Edit',del:'Delete',delConfirm:'Delete this bill?',deleted:'Bill deleted',noBills:'No bills found',noCust:'No customers found',received:'Got money',lent:'Gave credit',amount:'Amount',today:"Today's sales",totalDue:'Total due',totalAdv:'Total advance',month:'This month',bills:' bills',sale:'sales',allSale:'All-time sales',soldToday:'Sold today',soldMonth:'Sold this month',pcs:'pcs',shopInfo:'Shop details',shopName:'Shop name',shopPhone:'Shop phone',backupT:'Backup',backup:'Download backup',restore:'Restore backup',pinT:'PIN lock',newPin:'New PIN',setPin:'Set PIN',pinSet:'PIN set',pin4:'At least 4 digits',wrongPin:'Wrong PIN',enterPin:'Enter PIN',open:'Open',notBackup:'This file is not a backup',needItems:'Add an item first',needFields:'Enter item name, qty and rate',editing:'Editing bill',cancelEdit:'Cancel',bill:'Bill',noName:'No name',thanks:'Thank you, visit again',date:'Date',item:'Item',price:'Amount',dlMsg:'Bill image downloaded, attach it in WhatsApp',onlyAdmin:'Only the owner (admin) can delete bills',login:'Sign in with Google',wait:'Waiting for admin permission',shopDefault:'Your shop name',lastBills:'Recent bills',sure:'Sure? Tap again',history:'Earlier account (by date)',paperT:'Thermal paper width',rawbtHelp:'Not printed? Open the RawBT app, choose your printer, then tap again',taken:'Total taken',account:'Signed in',owner:'owner',staff:'staff'}};
 const $=i=>document.getElementById(i),qa=s=>document.querySelectorAll(s);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 let store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
@@ -301,19 +305,32 @@ $('cname').addEventListener('input',()=>{custSugg();draw()});$('cphone').addEven
 $('iname').addEventListener('input',itemSugg);
 ['shop','sphone'].forEach(k=>{$(k).value=load(k,'');$(k).oninput=()=>{store(k,$(k).value);head()}});
 $('qbill').oninput=$('qcust').oninput=history;
-$('direct').onclick=async()=>{
- if(!saveBill())return;
- try{await document.fonts.load('24px "Hind Siliguri"','বিল')}catch{}
- const W=576,c=document.createElement('canvas'),lg=ledger();c.width=W;c.height=380+items.length*66+(lg?lg.rows.length*33+130:0);
- const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,c.height);g.fillStyle='#000';let y=36;
- const line=(s,a='left',z=24,r)=>{g.font=`600 ${z}px "Hind Siliguri",sans-serif`;g.textAlign=a;g.fillText(s,a=='center'?W/2:4,y,r?360:W-8);if(r){g.textAlign='right';g.fillText(r,W-4,y,200)}y+=z+9};
- const dash=()=>{g.fillRect(0,y-22,W,2);y+=12};
+function thermalCanvas(){
+ const W=load('paper',80)==58?384:576,k=W/576,c=document.createElement('canvas'),lg=ledger();c.width=W;c.height=Math.ceil((420+items.length*66+(lg?lg.rows.length*33+140:0))*k);
+ const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,c.height);g.fillStyle='#000';let y=36*k;
+ const line=(s,a='left',z=24,r)=>{z*=k;g.font=`700 ${z}px "Hind Siliguri",sans-serif`;g.textAlign=a;g.fillText(s,a=='center'?W/2:4,y,r?W*.62:W-8);if(r){g.textAlign='right';g.fillText(r,W-4,y,W*.35)}y+=z+9*k};
+ const dash=()=>{g.fillRect(0,y-22*k,W,2);y+=12*k};
  line($('shop').value,'center',34);line($('sphone').value,'center');
- line(t('customer')+': '+$('cname').value);line(new Date().toLocaleString('en-IN'));dash();
+ line(t('customer')+': '+$('cname').value+' '+$('cphone').value);line(new Date().toLocaleString('en-IN'));dash();
  items.forEach(i=>{line(i.n);line(`${i.q} × ${money(i.r)}`,'left',24,money(i.q*i.r))});dash();
- line(t('discount').replace(' ₹',''),'left',24,money(+$('disc').value||0));line(t('total'),'left',32,money(total()));line(t('paid').replace(' ₹',''),'left',24,money(+$('paid').value||0));line(t('thisBill')+': '+lab(due()));if(lg){dash();line(t('history'),'left',26);lg.rows.forEach(x=>line(x[1],'left',22,x[2]));dash();line(lg.sum,'left',22);line(t('khataTotal')+': '+lg.bal,'left',28)}
+ if(+$('disc').value)line(t('discount').replace(' ₹',''),'left',24,money(+$('disc').value));line(t('total'),'left',32,money(total()));line(t('paid').replace(' ₹',''),'left',24,money(+$('paid').value||0));line(t('thisBill')+': '+lab(due()));
+ if(lg){dash();line(t('history'),'left',26);lg.rows.forEach(x=>line(x[1],'left',22,x[2]));dash();line(lg.sum,'left',22);line(t('khataTotal')+': '+lg.bal,'left',28)}
  line(t('thanks'),'center',22);
- location.href='rawbt:'+c.toDataURL('image/png');
+ const out=document.createElement('canvas');out.width=W;out.height=Math.ceil(y+10);out.getContext('2d').drawImage(c,0,0);return out;
+}
+function escpos(c){
+ const W=c.width,H=c.height,d=c.getContext('2d').getImageData(0,0,W,H).data,bw=W>>3,out=[0x1b,0x40,0x1b,0x61,0];
+ for(let y0=0;y0<H;y0+=128){const h=Math.min(128,H-y0);out.push(0x1d,0x76,0x30,0,bw&255,bw>>8,h&255,h>>8);
+  for(let y=y0;y<y0+h;y++)for(let xb=0;xb<bw;xb++){let v=0;for(let b=0;b<8;b++){const p=(y*W+xb*8+b)*4;if(d[p]*.3+d[p+1]*.59+d[p+2]*.11<150)v|=128>>b}out.push(v)}}
+ out.push(0x1b,0x64,4,0x1d,0x56,0x42,0);
+ let s='';const u=new Uint8Array(out);for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s);
+}
+$('direct').onclick=()=>{
+ if(!saveBill())return;
+ const b64=escpos(thermalCanvas());
+ let left=false;const hide=()=>{left=true};document.addEventListener('visibilitychange',hide,{once:true});
+ setTimeout(()=>{document.removeEventListener('visibilitychange',hide);if(!left)toast(t('rawbtHelp'),false)},2500);
+ location.href=`intent:base64,${b64}#Intent;scheme=rawbt;package=ru.a402d.rawbtprinter;end;`;
 };
 $('wa').onclick=async()=>{
  if(!saveBill())return;
@@ -351,6 +368,8 @@ $('rs').onchange=async()=>{try{
  const mix=(a,b)=>[...new Map([...a,...b].map(x=>[x.id,x])).values()].sort((p,q)=>p.id-q.id);
  bills=mix(bills,d.bills);store('bills',bills);store('pays',mix(pays(),d.pays));store('shop',d.shop||'');store('sphone',d.sphone||'');location.reload();
 }catch{alert(t('notBackup'))}};
+function paperUI(){qa('[data-paper]').forEach(b=>b.className=+b.dataset.paper===load('paper',80)?'gold':'ghost')}
+qa('[data-paper]').forEach(b=>b.onclick=()=>{store('paper',+b.dataset.paper);paperUI()});paperUI();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 show('bill');applyLang();
 </script>
