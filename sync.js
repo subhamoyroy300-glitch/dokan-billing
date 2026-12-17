@@ -10,7 +10,7 @@ const local=store;
 store=(k,v)=>{
  if(!['bills','pays'].includes(k))return local(k,v);
  const before=load(k,[]),old=new Map(before.map(x=>[x.id,JSON.stringify(x)])),now=new Set(v.map(x=>String(x.id)));
- const fail=()=>alert('Server: '+t('saveFail'));
+ const fail=e=>toast('Server: '+t('saveFail')+' ('+(e.code||e.message)+')',false);
  v.filter(x=>old.get(x.id)!==JSON.stringify(x)).forEach(x=>setDoc(doc(db,k,String(x.id)),x).catch(fail));
  before.filter(x=>!now.has(String(x.id))).forEach(x=>deleteDoc(doc(db,k,String(x.id))).catch(fail));
  return local(k,v);
@@ -26,11 +26,11 @@ function start(){
  }));
 }
 watch(async u=>{
- stop();gate.hidden=false;window.ROLE=null;
+ stop();gate.hidden=false;window.ROLE=null;window.ME=u?.email||null;
  if(!u){btn.hidden=false;note.textContent='';return}
  btn.hidden=true;
- if(u.email===ADMIN){window.ROLE='admin';gate.hidden=true;start();return}
- window.ROLE='staff';
+ if(u.email===ADMIN){window.ROLE='admin';gate.hidden=true;head();start();return}
+ window.ROLE='staff';head();
  const me=doc(db,'users',u.uid);
  if(!(await getDoc(me)).exists())await setDoc(me,{name:u.displayName||'',email:u.email,ok:false});
  onSnapshot(me,s=>{
