@@ -1,4 +1,6 @@
 import {db,ADMIN,login,watch,doc,setDoc,getDoc,onSnapshot,collection} from "./fb.js";
+import {config} from "./firebase-config.js";
+if(config.apiKey==="PASTE")throw new Error("Firebase config not set; running offline");
 const gate=document.createElement('div');
 gate.style.cssText='position:fixed;inset:0;z-index:8;background:var(--bg);padding:30vh 24px;text-align:center';
 const note=document.createElement('p'),btn=document.createElement('button');
