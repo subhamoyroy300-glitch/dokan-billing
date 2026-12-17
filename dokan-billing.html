@@ -306,7 +306,7 @@ $('iname').addEventListener('input',itemSugg);
 ['shop','sphone'].forEach(k=>{$(k).value=load(k,'');$(k).oninput=()=>{store(k,$(k).value);head()}});
 $('qbill').oninput=$('qcust').oninput=history;
 function thermalCanvas(){
- const W=load('paper',80)==58?384:576,k=W/576,c=document.createElement('canvas'),lg=ledger();c.width=W;c.height=Math.ceil((420+items.length*66+(lg?lg.rows.length*33+140:0))*k);
+ const W=load('paper',80)==58?384:576,k=W===384?.86:1,c=document.createElement('canvas'),lg=ledger();c.width=W;c.height=Math.ceil((420+items.length*66+(lg?lg.rows.length*33+140:0))*k);
  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,c.height);g.fillStyle='#000';let y=36*k;
  const line=(s,a='left',z=24,r)=>{z*=k;g.font=`700 ${z}px "Hind Siliguri",sans-serif`;g.textAlign=a;g.fillText(s,a=='center'?W/2:4,y,r?W*.62:W-8);if(r){g.textAlign='right';g.fillText(r,W-4,y,W*.35)}y+=z+9*k};
  const dash=()=>{g.fillRect(0,y-22*k,W,2);y+=12*k};
