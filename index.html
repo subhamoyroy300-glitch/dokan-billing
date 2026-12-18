@@ -72,6 +72,11 @@ summary::-webkit-details-marker{display:none}
 @media(prefers-color-scheme:dark){#ptitle{color:var(--sun)}}
 .sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sugg:empty{display:none}.sugg button{background:var(--soft);border:1px solid var(--line);padding:8px 12px;font-size:14px;text-align:left;border-radius:20px}
 #toast{position:fixed;left:16px;right:16px;bottom:100px;z-index:7;max-width:528px;margin:auto;padding:12px 14px;border-radius:16px;background:#10262e;color:#fff;font-weight:700;text-align:center;opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .25s,transform .25s}#toast.on{opacity:1;transform:none}
+.seg{display:flex;gap:4px;background:var(--soft);border-radius:14px;padding:4px}.seg button{flex:1;background:none;padding:9px 6px;border-radius:10px;font-size:14px;color:var(--mut)}.seg button.on{background:var(--card);color:var(--teal);box-shadow:0 2px 8px #0b3d4f22}
+#qrbox:not(:empty){margin-top:12px;display:grid;justify-items:center;gap:6px;padding:14px;border:2px dashed var(--teal);border-radius:18px;background:#fff;color:#10262e}
+#qrbox canvas{width:200px;height:200px;image-rendering:pixelated}
+#quick:not(:empty){margin:0 0 8px}#quick button{background:#f4b40022;border-color:#f4b40066}
+.tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:10px;background:var(--soft);color:var(--teal);margin-left:6px}
 #lock{position:fixed;inset:0;z-index:9;background:var(--bg);padding:25vh 24px}
 @media(prefers-reduced-motion:no-preference){
  .rv{opacity:0;transform:translateY(26px) scale(.97)}
@@ -99,7 +104,10 @@ summary::-webkit-details-marker{display:none}
   <button role="menuitem" data-v="bill"><i>🧾</i><span data-t="tBill"></span></button>
   <button role="menuitem" data-v="old"><i>📂</i><span data-t="tOld"></span></button>
   <button role="menuitem" data-v="khata"><i>📒</i><span data-t="tKhata"></span></button>
+  <button role="menuitem" data-v="rem"><i>🔔</i><span data-t="tRem"></span></button>
   <button role="menuitem" data-v="rep"><i>📊</i><span data-t="tRep"></span></button>
+  <button role="menuitem" data-v="exp"><i>💸</i><span data-t="tExp"></span></button>
+  <button role="menuitem" data-v="price"><i>🏷️</i><span data-t="tPrice"></span></button>
   <button role="menuitem" data-v="set"><i>⚙️</i><span data-t="tSet"></span></button>
  </div></header>
 <div id="ptitle"></div>
@@ -115,6 +123,7 @@ summary::-webkit-details-marker{display:none}
  <div class="card">
   <h2><span class="step">2</span><span data-t="items"></span></h2>
   <div class="stack">
+   <div id="quick" class="sugg"></div>
    <input id="iname" data-tp="itemName" autocomplete="off"><div id="isugg" class="sugg"></div>
    <div class="g3"><input id="qty" type="number" min="0" step="any" data-tp="qty" value="1"><input id="rate" type="number" min="0" step="any" data-tp="rate"><button class="gold" id="add" data-t="add"></button></div>
   </div>
@@ -123,6 +132,7 @@ summary::-webkit-details-marker{display:none}
  <div class="card">
   <h2><span class="step">3</span><span data-t="payment"></span></h2>
   <div class="g"><label><span class="m" data-t="discount"></span><input id="disc" type="number" min="0" step="any"></label><label><span class="m" data-t="paid"></span><input id="paid" type="number" min="0" step="any"></label></div>
+  <div style="margin-top:8px"><span class="m" data-t="payMode"></span><div class="seg" id="pmode"></div></div>
   <div style="margin-top:10px">
    <div class="sum"><span data-t="total"></span><b class="big" id="tot">₹0</b></div>
    <div class="sum"><span data-t="thisBill"></span><b id="due">₹0</b></div>
@@ -134,6 +144,7 @@ summary::-webkit-details-marker{display:none}
   <div class="g"><button class="pri" id="save" data-t="save"></button><button class="wa" id="wa" data-t="whatsapp"></button></div>
   <div class="g" style="margin-top:8px"><button class="gold" id="direct" data-t="print"></button><button class="ghost" id="new" data-t="newB"></button></div>
   <p id="msg" role="status"></p>
+  <div id="qrbox"></div>
  </div>
 </section>
 
@@ -151,14 +162,44 @@ summary::-webkit-details-marker{display:none}
  <div class="card" id="cust"></div>
 </section>
 
+<!-- Reminders -->
+<section class="view" id="v-rem"><p id="remsum" class="m"></p><div class="card" id="remlist"></div></section>
+
 <!-- Report -->
-<section class="view" id="v-rep"><div class="card" id="rep"></div></section>
+<section class="view" id="v-rep">
+ <div class="card stack">
+  <div class="sugg" id="rchips"></div>
+  <div class="g"><label><span class="m" data-t="from"></span><input type="date" id="rfrom"></label><label><span class="m" data-t="to"></span><input type="date" id="rto"></label></div>
+ </div>
+ <div class="card" id="rep"></div>
+ <div class="card stack"><h2>📥 Excel</h2><button class="pri" id="xb" data-t="exportBills"></button><button class="gold" id="xk" data-t="exportKhata"></button><button class="ghost" id="xe" data-t="exportExp"></button></div>
+</section>
+
+<!-- Expenses -->
+<section class="view" id="v-exp">
+ <div class="card stack">
+  <input id="ename" data-tp="expName" autocomplete="off">
+  <div class="g"><input id="eamt" type="number" min="0" step="any" data-tp="amount"><div class="seg" id="emode"></div></div>
+  <button class="gold" id="eadd" data-t="addExp"></button>
+ </div>
+ <p id="esum" class="m"></p>
+ <div class="card" id="elist"></div>
+</section>
+
+<!-- Price list -->
+<section class="view" id="v-price">
+ <div class="card stack">
+  <input id="pname" data-tp="itemName" autocomplete="off">
+  <div class="g"><input id="prate" type="number" min="0" step="any" data-tp="rate"><button class="gold" id="padd" data-t="savePrice"></button></div>
+ </div>
+ <div class="card" id="plist"></div>
+</section>
 
 <!-- Settings -->
 <section class="view" id="v-set">
  <div class="card stack">
   <p id="who" class="m" style="margin:0"></p><h2 data-t="shopInfo"></h2>
-  <input id="shop" data-tp="shopName"><input id="sphone" data-tp="shopPhone" inputmode="tel">
+  <input id="shop" data-tp="shopName"><input id="sphone" data-tp="shopPhone" inputmode="tel"><input id="upi" data-tp="upiId" autocapitalize="off" autocomplete="off" spellcheck="false">
  </div>
  <div class="card stack">
   <h2 data-t="backupT"></h2>
@@ -181,10 +222,11 @@ summary::-webkit-details-marker{display:none}
 
 <div id="lock" hidden><input id="pin" type="password" inputmode="numeric" style="margin-bottom:8px"><button class="pri" id="unlock" style="width:100%" data-t="open"></button></div>
 
+<script src="qr.js"></script>
 <script>
 const L={
-bn:{tBill:'নতুন বিল',tOld:'পুরনো বিল',tKhata:'খাতা',tRep:'রিপোর্ট',tSet:'সেটিংস',customer:'কাস্টমার',custName:'কাস্টমারের নাম',mobile:'মোবাইল নম্বর',items:'জিনিস',itemName:'জিনিসের নাম',qty:'পরিমাণ',rate:'দর ₹',add:'+ যোগ',noItems:'এখনও কিছু যোগ হয়নি',payment:'টাকা',discount:'ছাড় ₹',paid:'জমা ₹',total:'মোট',thisBill:'এই বিলে',due:'বাকি',adv:'অগ্রিম জমা',otherAcc:'আগের হিসাব',khataTotal:'খাতার মোট',paidOn:'জমা',finish:'শেষ করুন',save:'সেভ করুন',saved:'বিল সেভ হয়েছে',saveFail:'এই ফোনে সেভ করা গেল না',print:'থার্মাল প্রিন্ট',whatsapp:'WhatsApp',newB:'নতুন বিল',searchBills:'নাম, নম্বর, জিনিস বা তারিখ খুঁজুন',searchCust:'কাস্টমার খুঁজুন',edit:'এডিট',del:'মুছুন',delConfirm:'এই বিলটা মুছে ফেলবেন?',deleted:'বিল মুছে ফেলা হয়েছে',noBills:'কোনো বিল পাওয়া যায়নি',noCust:'কোনো কাস্টমার পাওয়া যায়নি',received:'টাকা পেলাম',lent:'ধার দিলাম',amount:'টাকার পরিমাণ',today:'আজকের বিক্রি',totalDue:'মোট বাকি',totalAdv:'মোট অগ্রিম জমা',month:'এই মাসে',bills:'টা বিল',sale:'বিক্রি',allSale:'মোট বিক্রি',soldToday:'আজ বিক্রি হওয়া মাল',soldMonth:'এই মাসে বিক্রি হওয়া মাল',pcs:'টা',shopInfo:'দোকানের তথ্য',shopName:'দোকানের নাম',shopPhone:'দোকানের ফোন',backupT:'ব্যাকআপ',backup:'ব্যাকআপ নিন',restore:'ব্যাকআপ ফেরান',pinT:'PIN লক',newPin:'নতুন PIN',setPin:'PIN সেট করুন',pinSet:'PIN সেট হয়েছে',pin4:'অন্তত ৪ সংখ্যা',wrongPin:'ভুল PIN',enterPin:'PIN দিন',open:'খুলুন',notBackup:'এই ফাইলটা ব্যাকআপ নয়',needItems:'আগে জিনিস যোগ করুন',needFields:'জিনিসের নাম, পরিমাণ আর দর লিখুন',editing:'বিল এডিট হচ্ছে',cancelEdit:'বাতিল',bill:'বিল',noName:'নাম ছাড়া',thanks:'ধন্যবাদ, আবার আসবেন',date:'তারিখ',item:'জিনিস',price:'দাম',dlMsg:'বিলের ছবি ডাউনলোড হয়েছে, WhatsApp-এ সংযুক্ত করুন',onlyAdmin:'শুধু মালিক (admin) বিল মুছতে পারবেন',login:'Google দিয়ে লগইন',wait:'অ্যাডমিনের অনুমতির জন্য অপেক্ষা করুন',shopDefault:'আপনার দোকানের নাম',lastBills:'শেষ বিলগুলো',sure:'নিশ্চিত? আবার চাপুন',history:'আগের হিসাব (তারিখ অনুযায়ী)',paperT:'থার্মাল প্রিন্টার কাগজ',khataStmt:'খাতার হিসাব',invoice:'বিল / ইনভয়েস',subtotal:'জিনিসের দাম',stDue:'টাকা বাকি আছে',stPaid:'পুরো টাকা জমা',totalPaid:'মোট জমা',allClear:'সব হিসাব পরিষ্কার',printS:'প্রিন্ট',rawbtHelp:'প্রিন্ট হয়নি? RawBT অ্যাপ খুলে প্রিন্টার বেছে নিন, তারপর আবার চাপুন',taken:'মোট নেওয়া',account:'লগইন',owner:'মালিক',staff:'কর্মচারী'},
-en:{tBill:'New bill',tOld:'Old bills',tKhata:'Khata',tRep:'Report',tSet:'Settings',customer:'Customer',custName:'Customer name',mobile:'Mobile number',items:'Items',itemName:'Item name',qty:'Qty',rate:'Rate ₹',add:'+ Add',noItems:'No items added yet',payment:'Payment',discount:'Discount ₹',paid:'Paid ₹',total:'Total',thisBill:'This bill',due:'Due',adv:'Advance',otherAcc:'Earlier balance',khataTotal:'Khata total',paidOn:'Paid',finish:'Finish',save:'Save bill',saved:'Bill saved',saveFail:'Could not save on this phone',print:'Thermal print',whatsapp:'WhatsApp',newB:'New bill',searchBills:'Search name, number, item or date',searchCust:'Search customer',edit:'Edit',del:'Delete',delConfirm:'Delete this bill?',deleted:'Bill deleted',noBills:'No bills found',noCust:'No customers found',received:'Got money',lent:'Gave credit',amount:'Amount',today:"Today's sales",totalDue:'Total due',totalAdv:'Total advance',month:'This month',bills:' bills',sale:'sales',allSale:'All-time sales',soldToday:'Sold today',soldMonth:'Sold this month',pcs:'pcs',shopInfo:'Shop details',shopName:'Shop name',shopPhone:'Shop phone',backupT:'Backup',backup:'Download backup',restore:'Restore backup',pinT:'PIN lock',newPin:'New PIN',setPin:'Set PIN',pinSet:'PIN set',pin4:'At least 4 digits',wrongPin:'Wrong PIN',enterPin:'Enter PIN',open:'Open',notBackup:'This file is not a backup',needItems:'Add an item first',needFields:'Enter item name, qty and rate',editing:'Editing bill',cancelEdit:'Cancel',bill:'Bill',noName:'No name',thanks:'Thank you, visit again',date:'Date',item:'Item',price:'Amount',dlMsg:'Bill image downloaded, attach it in WhatsApp',onlyAdmin:'Only the owner (admin) can delete bills',login:'Sign in with Google',wait:'Waiting for admin permission',shopDefault:'Your shop name',lastBills:'Recent bills',sure:'Sure? Tap again',history:'Earlier account (by date)',paperT:'Thermal paper width',khataStmt:'Khata statement',invoice:'Bill / Invoice',subtotal:'Items total',stDue:'Payment due',stPaid:'Fully paid',totalPaid:'Total paid',allClear:'All clear',printS:'Print',rawbtHelp:'Not printed? Open the RawBT app, choose your printer, then tap again',taken:'Total taken',account:'Signed in',owner:'owner',staff:'staff'}};
+bn:{tBill:'নতুন বিল',tOld:'পুরনো বিল',tKhata:'খাতা',tRep:'রিপোর্ট',tSet:'সেটিংস',customer:'কাস্টমার',custName:'কাস্টমারের নাম',mobile:'মোবাইল নম্বর',items:'জিনিস',itemName:'জিনিসের নাম',qty:'পরিমাণ',rate:'দর ₹',add:'+ যোগ',noItems:'এখনও কিছু যোগ হয়নি',payment:'টাকা',discount:'ছাড় ₹',paid:'জমা ₹',total:'মোট',thisBill:'এই বিলে',due:'বাকি',adv:'অগ্রিম জমা',otherAcc:'আগের হিসাব',khataTotal:'খাতার মোট',paidOn:'জমা',finish:'শেষ করুন',save:'সেভ করুন',saved:'বিল সেভ হয়েছে',saveFail:'এই ফোনে সেভ করা গেল না',print:'থার্মাল প্রিন্ট',whatsapp:'WhatsApp',newB:'নতুন বিল',searchBills:'নাম, নম্বর, জিনিস বা তারিখ খুঁজুন',searchCust:'কাস্টমার খুঁজুন',edit:'এডিট',del:'মুছুন',delConfirm:'এই বিলটা মুছে ফেলবেন?',deleted:'বিল মুছে ফেলা হয়েছে',noBills:'কোনো বিল পাওয়া যায়নি',noCust:'কোনো কাস্টমার পাওয়া যায়নি',received:'টাকা পেলাম',lent:'ধার দিলাম',amount:'টাকার পরিমাণ',today:'আজকের বিক্রি',totalDue:'মোট বাকি',totalAdv:'মোট অগ্রিম জমা',month:'এই মাসে',bills:'টা বিল',sale:'বিক্রি',allSale:'মোট বিক্রি',soldToday:'আজ বিক্রি হওয়া মাল',soldMonth:'এই মাসে বিক্রি হওয়া মাল',pcs:'টা',shopInfo:'দোকানের তথ্য',shopName:'দোকানের নাম',shopPhone:'দোকানের ফোন',backupT:'ব্যাকআপ',backup:'ব্যাকআপ নিন',restore:'ব্যাকআপ ফেরান',pinT:'PIN লক',newPin:'নতুন PIN',setPin:'PIN সেট করুন',pinSet:'PIN সেট হয়েছে',pin4:'অন্তত ৪ সংখ্যা',wrongPin:'ভুল PIN',enterPin:'PIN দিন',open:'খুলুন',notBackup:'এই ফাইলটা ব্যাকআপ নয়',needItems:'আগে জিনিস যোগ করুন',needFields:'জিনিসের নাম, পরিমাণ আর দর লিখুন',editing:'বিল এডিট হচ্ছে',cancelEdit:'বাতিল',bill:'বিল',noName:'নাম ছাড়া',thanks:'ধন্যবাদ, আবার আসবেন',date:'তারিখ',item:'জিনিস',price:'দাম',dlMsg:'বিলের ছবি ডাউনলোড হয়েছে, WhatsApp-এ সংযুক্ত করুন',onlyAdmin:'শুধু মালিক (admin) বিল মুছতে পারবেন',login:'Google দিয়ে লগইন',wait:'অ্যাডমিনের অনুমতির জন্য অপেক্ষা করুন',shopDefault:'আপনার দোকানের নাম',lastBills:'শেষ বিলগুলো',sure:'নিশ্চিত? আবার চাপুন',history:'আগের হিসাব (তারিখ অনুযায়ী)',paperT:'থার্মাল প্রিন্টার কাগজ',khataStmt:'খাতার হিসাব',tRem:'বাকি রিমাইন্ডার',tExp:'খরচ',tPrice:'জিনিসের দাম',cash:'নগদ',upiM:'UPI',payMode:'কীভাবে জমা দিল',upiId:'UPI আইডি (যেমন name@okaxis)',scanPay:'স্ক্যান করে টাকা দিন',remind:'💬 মনে করান',noDue:'কারো বাকি নেই 🎉',sentToday:'আজ পাঠানো ✓',remHi:'নমস্কার',remAt:'-এ আপনার বাকি',remPls:'সুবিধামতো দিয়ে দেবেন 🙏',expName:'খরচের নাম (যেমন ভাড়া, চা)',addExp:'+ খরচ যোগ',expTotal:'খরচ',savePrice:'+ দাম সেভ',noPrice:'এখনও কোনো দাম সেভ নেই',from:'থেকে',to:'পর্যন্ত',rToday:'আজ',r7:'৭ দিন',rMonth:'এই মাস',rAll:'সব',sales:'বিক্রি',billsN:'বিল সংখ্যা',gotCash:'নগদ জমা',gotUpi:'UPI জমা',newDue:'নতুন বাকি',net:'জমা − খরচ',exportBills:'সব বিল Excel-এ',exportKhata:'খাতা Excel-এ',exportExp:'খরচ Excel-এ',billNo:'বিল নং',soldRange:'বিক্রি হওয়া মাল',noExp:'কোনো খরচ নেই',invoice:'বিল / ইনভয়েস',subtotal:'জিনিসের দাম',stDue:'টাকা বাকি আছে',stPaid:'পুরো টাকা জমা',totalPaid:'মোট জমা',allClear:'সব হিসাব পরিষ্কার',printS:'প্রিন্ট',rawbtHelp:'প্রিন্ট হয়নি? RawBT অ্যাপ খুলে প্রিন্টার বেছে নিন, তারপর আবার চাপুন',taken:'মোট নেওয়া',account:'লগইন',owner:'মালিক',staff:'কর্মচারী'},
+en:{tBill:'New bill',tOld:'Old bills',tKhata:'Khata',tRep:'Report',tSet:'Settings',customer:'Customer',custName:'Customer name',mobile:'Mobile number',items:'Items',itemName:'Item name',qty:'Qty',rate:'Rate ₹',add:'+ Add',noItems:'No items added yet',payment:'Payment',discount:'Discount ₹',paid:'Paid ₹',total:'Total',thisBill:'This bill',due:'Due',adv:'Advance',otherAcc:'Earlier balance',khataTotal:'Khata total',paidOn:'Paid',finish:'Finish',save:'Save bill',saved:'Bill saved',saveFail:'Could not save on this phone',print:'Thermal print',whatsapp:'WhatsApp',newB:'New bill',searchBills:'Search name, number, item or date',searchCust:'Search customer',edit:'Edit',del:'Delete',delConfirm:'Delete this bill?',deleted:'Bill deleted',noBills:'No bills found',noCust:'No customers found',received:'Got money',lent:'Gave credit',amount:'Amount',today:"Today's sales",totalDue:'Total due',totalAdv:'Total advance',month:'This month',bills:' bills',sale:'sales',allSale:'All-time sales',soldToday:'Sold today',soldMonth:'Sold this month',pcs:'pcs',shopInfo:'Shop details',shopName:'Shop name',shopPhone:'Shop phone',backupT:'Backup',backup:'Download backup',restore:'Restore backup',pinT:'PIN lock',newPin:'New PIN',setPin:'Set PIN',pinSet:'PIN set',pin4:'At least 4 digits',wrongPin:'Wrong PIN',enterPin:'Enter PIN',open:'Open',notBackup:'This file is not a backup',needItems:'Add an item first',needFields:'Enter item name, qty and rate',editing:'Editing bill',cancelEdit:'Cancel',bill:'Bill',noName:'No name',thanks:'Thank you, visit again',date:'Date',item:'Item',price:'Amount',dlMsg:'Bill image downloaded, attach it in WhatsApp',onlyAdmin:'Only the owner (admin) can delete bills',login:'Sign in with Google',wait:'Waiting for admin permission',shopDefault:'Your shop name',lastBills:'Recent bills',sure:'Sure? Tap again',history:'Earlier account (by date)',paperT:'Thermal paper width',khataStmt:'Khata statement',tRem:'Due reminders',tExp:'Expenses',tPrice:'Price list',cash:'Cash',upiM:'UPI',payMode:'Paid by',upiId:'UPI ID (e.g. name@okaxis)',scanPay:'Scan to pay',remind:'💬 Remind',noDue:'No dues 🎉',sentToday:'Sent today ✓',remHi:'Hello',remAt:': your due is',remPls:'Please pay when convenient 🙏',expName:'Expense (e.g. rent, tea)',addExp:'+ Add expense',expTotal:'Expenses',savePrice:'+ Save price',noPrice:'No prices saved yet',from:'From',to:'To',rToday:'Today',r7:'7 days',rMonth:'This month',rAll:'All',sales:'Sales',billsN:'Bills',gotCash:'Cash received',gotUpi:'UPI received',newDue:'New due',net:'Received − expenses',exportBills:'All bills to Excel',exportKhata:'Khata to Excel',exportExp:'Expenses to Excel',billNo:'Bill no',soldRange:'Items sold',noExp:'No expenses',invoice:'Bill / Invoice',subtotal:'Items total',stDue:'Payment due',stPaid:'Fully paid',totalPaid:'Total paid',allClear:'All clear',printS:'Print',rawbtHelp:'Not printed? Open the RawBT app, choose your printer, then tap again',taken:'Total taken',account:'Signed in',owner:'owner',staff:'staff'}};
 const $=i=>document.getElementById(i),qa=s=>document.querySelectorAll(s);
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 let store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
@@ -198,7 +240,18 @@ const ckey=b=>b.cphone||b.cname||'';
 const total=()=>Math.max(0,items.reduce((s,i)=>s+i.q*i.r,0)-(+$('disc').value||0));
 const due=()=>total()-(+$('paid').value||0);
 const lab=v=>(v<0?t('adv'):t('due'))+' '+money(Math.abs(v));
-const pays=()=>load('pays',[]);
+const allP=()=>load('pays',[]),pays=()=>allP().filter(p=>!p.t),exps=()=>allP().filter(p=>p.t==='exp'),prices=()=>allP().filter(p=>p.t==='price').sort((a,b)=>a.n.localeCompare(b.n)),cfgDoc=()=>allP().find(p=>p.t==='cfg')||{};
+let pmode='cash',emode='cash';
+const pad=n=>String(n).padStart(2,'0'),dkey=id=>{const d=new Date(id);return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const nextNo=()=>bills.reduce((m,b)=>Math.max(m,b.no||0),0)+1;
+const noOf=b=>b.no?'#'+b.no:'';
+function seg(id,val,set){const box=typeof id==='string'?$(id):id;box.replaceChildren(...[['cash','💵 '+t('cash')],['upi','📱 '+t('upiM')]].map(([v,l])=>{const b=btn(l,v===val?'on':'',()=>{set(v);seg(box,v,set)});b.type='button';return b}))}
+function upiURL(amount,note){const id=($('upi').value||cfgDoc().upi||'').trim();if(!/^[\w.\-]+@[\w.\-]+$/.test(id))return null;return`upi://pay?pa=${id}&pn=${encodeURIComponent($('shop').value.trim()||'Shop')}${amount>0?'&am='+amount.toFixed(2):''}&cu=INR&tn=${encodeURIComponent(note||'Bill')}`}
+function qrCanvas(text,size){try{const q=qrcode(0,'M');q.addData(text);q.make();const n=q.getModuleCount(),cell=Math.floor(size/(n+4)),c=document.createElement('canvas');c.width=c.height=cell*(n+4);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.fillStyle='#000';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))g.fillRect((x+2)*cell,(y+2)*cell,cell,cell);return c}catch{return null}}
+function payable(){const lg=ledger();return Math.max(0,lg?lg.n:due())}
+function csv(name,rows){const s='\ufeff'+rows.map(r=>r.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:'text/csv;charset=utf-8'}));a.download=name+'.csv';a.click()}
+let cfgT;function saveCfg(){clearTimeout(cfgT);cfgT=setTimeout(()=>{const c={id:1,t:'cfg',shop:$('shop').value.trim(),sphone:$('sphone').value.trim(),upi:$('upi').value.trim()};const o=cfgDoc();if(o.shop===c.shop&&o.sphone===c.sphone&&o.upi===c.upi)return;store('pays',[...allP().filter(p=>p.t!=='cfg'),c])},900)}
+function applyCfg(){const c=cfgDoc();['shop','sphone','upi'].forEach(k=>{if(c[k]!=null&&document.activeElement!==$(k)&&$(k).value!==c[k]){$(k).value=c[k];store(k,c[k])}});head()}
 function curKey(){
  const p=$('cphone').value.trim(),n=$('cname').value.trim();
  if(p)return p;if(!n)return'';
@@ -221,7 +274,7 @@ function ledgerFor(k){
  const taken=own.reduce((s,b)=>s+b.total,0)+ps.filter(p=>p.a<0).reduce((s,p)=>s-p.a,0);
  const paid=own.reduce((s,b)=>s+b.total-b.due,0)+ps.filter(p=>p.a>0).reduce((s,p)=>s+p.a,0);
  const last=own[own.length-1]||{};
- return{rows,sum:`${t('taken')} ${money(taken)}, ${t('paidOn')} ${money(paid)}`,bal:lab(taken-paid),name:last.cname||t('noName'),phone:last.cphone||''};
+ return{rows,n:taken-paid,sum:`${t('taken')} ${money(taken)}, ${t('paidOn')} ${money(paid)}`,bal:lab(taken-paid),name:last.cname||t('noName'),phone:last.cphone||''};
 }
 const waNum=p=>{p=(p||'').replace(/\D/g,'');return p.length===10?'91'+p:p};
 function khataA4(k){
@@ -250,7 +303,9 @@ function khataA4(k){
   g.beginPath();g.arc(92,y+26,10,0,7);g.fillStyle=pay?C.green:C.m2;g.fill();
   tx(x[1],120,y+37,28,C.ink,'left',800,600);tx(x[2],1150,y+37,30,pay?C.green:C.m,'right',260,800);y+=rowH});
  y+=24;const bh=330;
- rr(60,y,540,bh,28,'#ffffffaa','#eadfcf',2);tx(bal>0?'🕓':'✅',330,y+bh/2-10,90,C.ink,'center');tx(bal>0?t('stDue'):bal<0?t('adv'):t('allClear'),330,y+bh/2+60,36,bal>0?C.red:C.green,'center',480,800);
+ rr(60,y,540,bh,28,'#ffffffaa','#eadfcf',2);{const u=bal>0&&upiURL(bal,t('khataStmt')),qc=u&&qrCanvas(u,250);
+  if(qc){g.drawImage(qc,205,y+16,250,250);tx(`📱 ${t('scanPay')} ${money(bal)}`,330,y+300,28,C.teal,'center',500,800)}
+  else{tx(bal>0?'🕓':'✅',330,y+bh/2-10,90,C.ink,'center');tx(bal>0?t('stDue'):bal<0?t('adv'):t('allClear'),330,y+bh/2+60,36,bal>0?C.red:C.green,'center',480,800)}}
  rr(640,y,540,bh,28,'#ffffff',C.gold,4);
  tx('🛒 '+t('taken'),674,y+64,30,C.mut,'left',300,600);tx(money(taken),1146,y+64,32,C.m,'right',240);
  tx('✅ '+t('totalPaid'),674,y+124,30,C.mut,'left',300,600);tx(money(paid),1146,y+124,32,C.green,'right',240);
@@ -290,13 +345,13 @@ function khataText(k){
 }
 function khataPrint(k){
  const L=ledgerFor(k),W=load('paper',80)==58?384:576,z=W===384?.86:1,c=document.createElement('canvas');
- c.width=W;c.height=Math.ceil((360+L.rows.length*33)*z)+40;
+ c.width=W;c.height=Math.ceil((360+L.rows.length*33)*z)+40+Math.ceil(W*.8)+80;
  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,c.height);g.fillStyle='#000';let y=36*z;
  const line=(s,a='left',q=24,r)=>{q*=z;g.font=`700 ${q}px "Hind Siliguri",sans-serif`;g.textAlign=a;g.fillText(s,a=='center'?W/2:4,y,r?W*.62:W-8);if(r){g.textAlign='right';g.fillText(r,W-4,y,W*.35)}y+=q+9*z};
  const dash=()=>{g.fillRect(0,y-22*z,W,2);y+=12*z};
  line($('shop').value,'center',34);line($('sphone').value,'center');
  line(t('khataStmt'),'center',28);line(`${L.name} ${L.phone}`);line(new Date().toLocaleString('en-IN'));dash();
- L.rows.forEach(x=>line(x[1],'left',22,x[2]));dash();line(L.sum,'left',22);line(t('khataTotal')+': '+L.bal,'left',28);line(t('thanks'),'center',22);
+ L.rows.forEach(x=>line(x[1],'left',22,x[2]));dash();line(L.sum,'left',22);line(t('khataTotal')+': '+L.bal,'left',28);{const u=L.n>0&&upiURL(L.n,'Khata'),qc=u&&qrCanvas(u,W*.6);if(qc){const q=Math.round(W*.6);g.drawImage(qc,(W-q)/2,y-10,q,q);y+=q+6;line(t('scanPay')+' '+money(L.n),'center',22)}}line(t('thanks'),'center',22);
  const out=document.createElement('canvas');out.width=W;out.height=Math.ceil(y+10);out.getContext('2d').drawImage(c,0,0);
  sendThermal(out);
 }
@@ -319,7 +374,7 @@ function ledger(){
  rows.sort((a,b)=>a[0]-b[0]);
  const taken=old.reduce((s,b)=>s+b.total,0)+total()+ps.filter(p=>p.a<0).reduce((s,p)=>s-p.a,0);
  const paid=old.reduce((s,b)=>s+b.total-b.due,0)+(+$('paid').value||0)+ps.filter(p=>p.a>0).reduce((s,p)=>s+p.a,0);
- return{rows,sum:`${t('taken')} ${money(taken)}, ${t('paidOn')} ${money(paid)}`,bal:lab(taken-paid)};
+ return{rows,sum:`${t('taken')} ${money(taken)}, ${t('paidOn')} ${money(paid)}`,bal:lab(taken-paid),n:taken-paid};
 }
 function acct(){
  const k=curKey();if(!k)return[];
@@ -339,7 +394,7 @@ function custSugg(){
 }
 function itemSugg(){
  const q=$('iname').value.trim().toLowerCase();if(!q){$('isugg').replaceChildren();return}
- const m=new Map();bills.forEach(b=>b.items.forEach(i=>m.set(i.n.trim().toLowerCase(),i)));
+ const m=new Map();bills.forEach(b=>b.items.forEach(i=>m.set(i.n.trim().toLowerCase(),i)));prices().forEach(p=>m.set(p.n.trim().toLowerCase(),{n:p.n,r:p.r}));
  const list=[...m.values()].filter(i=>i.n.toLowerCase().includes(q)&&i.n.toLowerCase()!==q).slice(0,6);
  $('isugg').replaceChildren(...list.map(i=>btn(`${i.n} · ${money(i.r)}`,'',()=>{$('iname').value=i.n;$('rate').value=i.r;$('isugg').replaceChildren();$('qty').focus();$('qty').select()})));
 }
@@ -353,6 +408,8 @@ function draw(){
  $('tot').textContent=$('btot').textContent=money(total());
  const dv=due();$('due').textContent=lab(dv);$('due').className=dv>0?'due-pos':dv<0?'due-neg':'';
  $('acc').replaceChildren(...acct().map(s=>el('div',s)));
+ {const amt=payable(),u=items.length&&amt>0&&upiURL(amt,'Bill'),qc=u&&qrCanvas(u,400);$('qrbox').replaceChildren(...(qc?[qc,el('b',`📱 ${t('scanPay')}: ${money(amt)}`)]:[]))}
+ quick();
  front();
 }
 function front(){
@@ -365,8 +422,8 @@ function front(){
 function suggest(){
  const seen=new Map();bills.forEach(b=>{if(b.cname)seen.set(b.cname+(b.cphone?' | '+b.cphone:''),1)});
 }
-function editBill(b){cur=b.id;items=b.items.map(i=>({...i}));['cname','cphone','disc','paid'].forEach(k=>$(k).value=b[k]||'');$('editing').classList.add('on');$('editlbl').textContent=`${t('editing')}: ${b.cname||t('noName')}, ${dstr(b.id)}`;setMsg('');draw();show('bill')}
-function newBill(){$('csugg').replaceChildren();$('isugg').replaceChildren();cur=null;items=[];['cname','cphone','disc','paid','iname','rate'].forEach(k=>$(k).value='');$('qty').value=1;$('editing').classList.remove('on');setMsg('');draw()}
+function editBill(b){cur=b.id;pmode=b.mode||'cash';seg('pmode',pmode,v=>pmode=v);items=b.items.map(i=>({...i}));['cname','cphone','disc','paid'].forEach(k=>$(k).value=b[k]||'');$('editing').classList.add('on');$('editlbl').textContent=`${t('editing')} ${noOf(b)}: ${b.cname||t('noName')}, ${dstr(b.id)}`;setMsg('');draw();show('bill')}
+function newBill(){pmode='cash';seg('pmode',pmode,v=>pmode=v);$('csugg').replaceChildren();$('isugg').replaceChildren();cur=null;items=[];['cname','cphone','disc','paid','iname','rate'].forEach(k=>$(k).value='');$('qty').value=1;$('editing').classList.remove('on');setMsg('');draw()}
 function delBill(b,button){
  if(window.ROLE==='staff'){toast(t('onlyAdmin')+(window.ME?' ('+window.ME+')':''),false);return}
  if(!button.dataset.sure){button.dataset.sure=1;button.textContent=t('sure');button.classList.add('pri');setTimeout(()=>{if(button.isConnected){delete button.dataset.sure;button.textContent='🗑 '+t('del');button.classList.remove('pri')}},4000);return}
@@ -383,9 +440,9 @@ function history(){
  $('today').textContent=`${t('today')}: ${money(td.reduce((s,b)=>s+b.total,0))} · ${t('totalDue')}: ${money(vals.reduce((s,v)=>s+Math.max(0,v),0))}`;
  $('adv').textContent=`${t('totalDue')}: ${money(vals.reduce((s,v)=>s+Math.max(0,v),0))} · ${t('totalAdv')}: ${money(vals.reduce((s,v)=>s+Math.max(0,-v),0))}`;
  // old bills
- const q=$('qbill').value,found=bills.filter(b=>match(q,b.cname,b.cphone,dstr(b.id),...b.items.map(i=>i.n))).slice().reverse().slice(0,100);
+ const q=$('qbill').value,found=bills.filter(b=>match(q,b.cname,b.cphone,dstr(b.id),b.no?'#'+b.no:'',b.no||'',...b.items.map(i=>i.n))).slice().reverse().slice(0,100);
  $('hist').replaceChildren(...(found.length?found.map(b=>{const c=el('div',null,'bill'),top=el('div',null,'top'),l=el('div');
-  l.append(el('b',b.cname||t('noName')),el('div',`${b.cphone||''} ${dstr(b.id)}`.trim(),'m'));
+  l.append(el('b',(b.no?'#'+b.no+'  ':'')+(b.cname||t('noName'))),el('div',`${b.cphone||''} ${dstr(b.id)}`.trim(),'m'));
   const r=el('div');r.style.textAlign='right';r.append(el('b',money(b.total)),el('div',lab(b.due),b.due>0?'m due-pos':'m'));
   top.append(l,r);c.append(top,el('div',b.items.map(i=>`${i.n} ×${i.q}`).join(', '),'m'));
   const a=el('div',null,'acts');a.append(btn('✎ '+t('edit'),'gold mini',()=>editBill(b)),btn('🗑 '+t('del'),'ghost mini danger',e=>delBill(b,e.currentTarget)));c.append(a);return c}):[el('p',t('noBills'),'empty')]));
@@ -401,24 +458,59 @@ function history(){
   c.e.sort((a,b)=>a[0]-b[0]).forEach(x=>{const r=el('div',null,'row');r.append(el('span',`${dstr(x[0])} ${x[1]}`,'grow m'),el('b',(x[2]<0?'−':'+')+money(Math.abs(x[2]))));d.append(r);
    (x[3]||[]).forEach(i=>{const f=el('div',`${i.n}: ${i.q} × ${money(i.r)} = ${money(i.q*i.r)}`,'m');f.style.paddingLeft='12px';d.append(f)})});
   const amt=el('input');amt.type='number';amt.min=0;amt.placeholder=t('amount');amt.style.marginTop='8px';
+  let km='cash';const sg=el('div',null,'seg');sg.style.marginTop='8px';seg(sg,km,v=>km=v);
   const g=el('div',null,'g');g.style.margin='8px 0 12px';
-  [['received',1,'pri'],['lent',-1,'ghost']].forEach(([key,sign,cls])=>g.append(btn(t(key),cls,()=>{const a=+amt.value;if(a>0&&store('pays',[...pays(),{id:Date.now(),k,a:a*sign}]))history()})));
-  d.append(amt,g);return d}):[el('p',t('noCust'),'empty')]));
- report();reveal();
+  [['received',1,'pri'],['lent',-1,'ghost']].forEach(([key,sign,cls])=>g.append(btn(t(key),cls,()=>{const a=+amt.value;if(a>0&&store('pays',[...allP(),{id:Date.now(),k,a:a*sign,mode:sign>0?km:undefined}]))history()})));
+  d.append(amt,sg,g);return d}):[el('p',t('noCust'),'empty')]));
+ applyCfg();report();renderRem();renderExp();renderPrice();reveal();
 }
+function quick(){const p=prices().slice(0,16);$('quick').replaceChildren(...p.map(x=>btn(`＋ ${x.n} · ${money(x.r)}`,'',()=>{const it=items.find(i=>i.n===x.n&&i.r===x.r);it?it.q++:items.push({n:x.n,q:1,r:+x.r});draw()})))}
+function renderRem(){
+ const bal=balances(),sent=load('remSent',{}),today=dkey(Date.now()),list=[...bal].filter(([k,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+ $('remsum').textContent=`${t('totalDue')}: ${money(list.reduce((s,x)=>s+x[1],0))} · ${list.length}`;
+ $('remlist').replaceChildren(...(list.length?list.map(([k,v])=>{const last=bills.slice().reverse().find(b=>ckey(b)===k)||{},d=el('div',null,'row'),nm=el('div',null,'grow');
+  nm.append(el('b',last.cname||t('noName')),el('div',(last.cphone||'')+(sent[k]===today?'  '+t('sentToday'):''),'m'));
+  d.append(nm,el('b',money(v),'due-pos'),btn(t('remind'),'wa mini',()=>{const shop=$('shop').value.trim()||'',upi=($('upi').value||'').trim();
+   const txt=[`${t('remHi')} ${last.cname||''},`,`*${shop}*${t('remAt')} *${money(v)}*`,t('remPls'),upi&&`UPI: ${upi}`].filter(Boolean).join('\n');
+   sent[k]=today;store('remSent',sent);window.open(`https://wa.me/${waNum(last.cphone)}?text=${encodeURIComponent(txt)}`,'_blank');renderRem()}));return d}):[el('p',t('noDue'),'empty')]));
+}
+function renderExp(){
+ const all=exps().sort((a,b)=>b.id-a.id),today=dkey(Date.now()),mon=today.slice(0,7),sum=l=>money(l.reduce((s,e)=>s+(+e.amt||0),0));
+ $('esum').textContent=`${t('rToday')}: ${sum(all.filter(e=>dkey(e.id)===today))} · ${t('rMonth')}: ${sum(all.filter(e=>dkey(e.id).startsWith(mon)))}`;
+ $('elist').replaceChildren(...(all.length?all.slice(0,150).map(e=>{const d=el('div',null,'row'),nm=el('div',null,'grow');nm.append(el('b',e.n),el('div',`${dstr(e.id)} · ${e.mode==='upi'?'📱 UPI':'💵 '+t('cash')}`,'m'));
+  d.append(nm,el('b',money(e.amt),'due-pos'),btn('🗑','ghost mini danger',ev=>delP(e,ev.currentTarget)));return d}):[el('p',t('noExp'),'empty')]));
+}
+function renderPrice(){
+ const p=prices();$('plist').replaceChildren(...(p.length?p.map(x=>{const d=el('div',null,'row');d.append(el('b',x.n,'grow'),el('b',money(x.r)),
+  btn('✎','ghost mini',()=>{$('pname').value=x.n;$('prate').value=x.r;$('prate').focus()}),btn('🗑','ghost mini danger',ev=>delP(x,ev.currentTarget)));return d}):[el('p',t('noPrice'),'empty')]));
+}
+function delP(x,button){
+ if(window.ROLE==='staff'){toast(t('onlyAdmin'),false);return}
+ if(!button.dataset.sure){button.dataset.sure=1;button.textContent='✓?';button.classList.add('pri');setTimeout(()=>{if(button.isConnected){delete button.dataset.sure;button.textContent='🗑';button.classList.remove('pri')}},4000);return}
+ store('pays',allP().filter(p=>p.id!==x.id));history();toast(t('deleted'));
+}
+let rFrom=dkey(Date.now()),rTo=dkey(Date.now());
+function setRange(f,to){rFrom=f;rTo=to;$('rfrom').value=f;$('rto').value=to;report()}
+function inRange(id){const d=dkey(id);return d>=rFrom&&d<=rTo}
 function sold(list){const m=new Map();list.forEach(b=>b.items.forEach(i=>{const k=i.n.trim().toLowerCase(),x=m.get(k)||{n:i.n,q:0,t:0};x.q+=i.q;x.t+=i.q*i.r;m.set(k,x)}));return[...m.values()].sort((a,b)=>b.t-a.t)}
 function report(){
- const now=new Date(),inM=b=>{const d=new Date(b.id);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()},sum=a=>money(a.reduce((s,b)=>s+b.total,0));
- const mb=bills.filter(inM),tb=bills.filter(b=>new Date(b.id).toDateString()===now.toDateString());
+ const now=Date.now(),D=86400000,ch=[['rToday',dkey(now),dkey(now)],['r7',dkey(now-6*D),dkey(now)],['rMonth',dkey(now).slice(0,8)+'01',dkey(now)],['rAll','2000-01-01',dkey(now)]];
+ $('rchips').replaceChildren(...ch.map(([k,f,to])=>{const b=btn(t(k),'',()=>setRange(f,to));if(f===rFrom&&to===rTo){b.style.background='var(--teal)';b.style.color='#fff'}return b}));
+ $('rfrom').value=rFrom;$('rto').value=rTo;
+ const bl=bills.filter(b=>inRange(b.id)),ps=pays().filter(p=>inRange(p.id)&&p.a>0),ex=exps().filter(e=>inRange(e.id));
+ const got=m=>bl.filter(b=>(b.mode||'cash')===m).reduce((s,b)=>s+b.total-b.due,0)+ps.filter(p=>(p.mode||'cash')===m).reduce((s,p)=>s+p.a,0);
+ const cash=got('cash'),upi=got('upi'),exT=ex.reduce((s,e)=>s+(+e.amt||0),0);
  const box=$('rep');box.replaceChildren();
- [[t('today'),sum(tb)],[`${t('month')} (${mb.length}${t('bills')})`,sum(mb)],[t('allSale'),sum(bills)]].forEach(([a,b])=>{const r=el('div',null,'sum');r.append(el('span',a),el('b',b));box.append(r)});
- [[t('soldToday'),tb],[t('soldMonth'),mb]].forEach(([h,l])=>{box.append(el('h2',h));const s=sold(l);if(!s.length)box.append(el('p','—','m'));s.forEach(x=>{const r=el('div',null,'row');r.append(el('span',x.n,'grow'),el('span',x.q+' '+t('pcs'),'m'),el('b',money(x.t)));box.append(r)})});
+ [[t('sales'),money(bl.reduce((s,b)=>s+b.total,0)),'big'],[t('billsN'),bl.length],[ '💵 '+t('gotCash'),money(cash)],['📱 '+t('gotUpi'),money(upi)],[t('newDue'),money(bl.reduce((s,b)=>s+Math.max(0,b.due),0))],['💸 '+t('expTotal'),money(exT)],[t('net'),money(cash+upi-exT),'big']]
+  .forEach(([a,b,c])=>{const r=el('div',null,'sum');r.append(el('span',a),el('b',String(b),c||''));box.append(r)});
+ box.append(el('h2',t('soldRange')));const s=sold(bl);if(!s.length)box.append(el('p','—','m'));
+ s.forEach(x=>{const r=el('div',null,'row');r.append(el('span',x.n,'grow'),el('span',x.q+' '+t('pcs'),'m'),el('b',money(x.t)));box.append(r)});
 }
 function applyLang(){
  document.documentElement.lang=lang;qa('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));qa('[data-tp]').forEach(e=>e.placeholder=t(e.dataset.tp));
  $('langbtn').textContent=lang==='bn'?'English':'বাংলা';$('pin').placeholder=t('enterPin');
  $('tday').textContent=new Date().toLocaleDateString(lang==='bn'?'bn-IN':'en-IN',{weekday:'long',day:'numeric',month:'long'});
- head();history();show(view);
+ head();seg('pmode',pmode,v=>pmode=v);seg('emode',emode,v=>emode=v);history();show(view);
 }
 function who(){$('who').textContent=window.ME?`${t('account')}: ${window.ME} (${window.ROLE==='admin'?t('owner'):t('staff')})`:''}
 function head(){who();$('shopname').textContent=$('shop').value.trim()||t('shopDefault');$('mono').textContent=($('shop').value.trim()[0]||'দ')}
@@ -428,27 +520,35 @@ $('dots').onclick=e=>{e.stopPropagation();menu($('menu').hidden)};
 qa('#menu button').forEach(b=>b.onclick=()=>{menu(false);show(b.dataset.v)});
 document.addEventListener('click',e=>{if(!$('menu').hidden&&!$('menu').contains(e.target))menu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
-$('iname').addEventListener('blur',()=>{const n=$('iname').value;for(let i=bills.length-1;i>=0;i--){const f=bills[i].items.find(x=>x.n===n);if(f){if(!$('rate').value)$('rate').value=f.r;break}}});
+$('iname').addEventListener('blur',()=>{const n=$('iname').value;const pp=prices().find(p=>p.n===n);if(pp){if(!$('rate').value)$('rate').value=pp.r;return}for(let i=bills.length-1;i>=0;i--){const f=bills[i].items.find(x=>x.n===n);if(f){if(!$('rate').value)$('rate').value=f.r;break}}});
 $('add').onclick=()=>{const n=$('iname').value.trim(),q=+$('qty').value,r=+$('rate').value;if(!n||q<=0||r<=0){setMsg('needFields',false);$('iname').focus();return}items.push({n,q,r});$('iname').value=$('rate').value='';$('isugg').replaceChildren();$('qty').value=1;setMsg('');draw();$('iname').focus()};
 $('rate').addEventListener('keydown',e=>{if(e.key==='Enter')$('add').click()});
-function saveBill(){if(!items.length){setMsg('needItems',false);return false}const b={id:cur||Date.now(),items:items.map(i=>({...i})),total:total(),due:due()};['cname','cphone','disc','paid'].forEach(k=>b[k]=$(k).value.trim());const x=bills.findIndex(a=>a.id==b.id);x<0?bills.push(b):bills[x]=b;cur=b.id;const ok=store('bills',bills);setMsg(ok?'saved':'saveFail',ok);history();return ok}
+function saveBill(){if(!items.length){setMsg('needItems',false);return false}const old=bills.find(a=>a.id===cur);const b={id:cur||Date.now(),no:old?.no||(cur?undefined:nextNo()),mode:pmode,items:items.map(i=>({...i})),total:total(),due:due()};['cname','cphone','disc','paid'].forEach(k=>b[k]=$(k).value.trim());const x=bills.findIndex(a=>a.id==b.id);x<0?bills.push(b):bills[x]=b;cur=b.id;const ok=store('bills',bills);setMsg(ok?'saved':'saveFail',ok);history();return ok}
 $('save').onclick=$('barsave').onclick=saveBill;
 $('new').onclick=$('canceledit').onclick=newBill;
 $('cname').addEventListener('input',()=>{custSugg();draw()});$('cphone').addEventListener('input',()=>{custSugg();draw()});
 ['disc','paid'].forEach(k=>$(k).oninput=draw);
 $('iname').addEventListener('input',itemSugg);
-['shop','sphone'].forEach(k=>{$(k).value=load(k,'');$(k).oninput=()=>{store(k,$(k).value);head()}});
+['shop','sphone','upi'].forEach(k=>{$(k).value=load(k,'');$(k).oninput=()=>{store(k,$(k).value);head();saveCfg();if(k==='upi')draw()}});
+$('rfrom').onchange=()=>{rFrom=$('rfrom').value||rFrom;report()};$('rto').onchange=()=>{rTo=$('rto').value||rTo;report()};
+$('eadd').onclick=()=>{const n=$('ename').value.trim(),a=+$('eamt').value;if(!n||a<=0){toast(t('needFields'),false);return}store('pays',[...allP(),{id:Date.now(),t:'exp',n,amt:a,mode:emode}]);$('ename').value=$('eamt').value='';history();toast('✓ '+n)};
+$('padd').onclick=()=>{const n=$('pname').value.trim(),r=+$('prate').value;if(!n||r<=0){toast(t('needFields'),false);return}const old=prices().find(p=>p.n.toLowerCase()===n.toLowerCase());store('pays',[...allP().filter(p=>p!==old&&p.id!==old?.id),{id:old?.id||Date.now(),t:'price',n,r}]);$('pname').value=$('prate').value='';history();toast('✓ '+n)};
+$('xb').onclick=()=>csv(`bills_${rFrom}_${rTo}`,[[t('billNo'),t('date'),t('customer'),t('mobile'),t('item'),t('qty'),t('rate'),t('price'),t('discount'),t('total'),t('paid'),t('payMode'),t('due')],...bills.filter(b=>inRange(b.id)).flatMap(b=>b.items.map((i,n)=>[b.no||'',dstr(b.id),b.cname,b.cphone,i.n,i.q,i.r,i.q*i.r,n?'':b.disc||0,n?'':b.total,n?'':b.total-b.due,n?'':(b.mode||'cash'),n?'':b.due]))]);
+$('xk').onclick=()=>{const rows=[...balances()].map(([k,v])=>{const L=ledgerFor(k);return[L.name,L.phone,v]});csv('khata_'+dkey(Date.now()),[[t('customer'),t('mobile'),t('due')],...rows])};
+$('xe').onclick=()=>csv(`expenses_${rFrom}_${rTo}`,[[t('date'),t('expTotal'),t('amount'),t('payMode')],...exps().filter(e=>inRange(e.id)).sort((a,b)=>a.id-b.id).map(e=>[dstr(e.id),e.n,e.amt,e.mode||'cash'])]);
 $('qbill').oninput=$('qcust').oninput=()=>{rvSkip=true;history();rvSkip=false};
 function thermalCanvas(){
- const W=load('paper',80)==58?384:576,k=W===384?.86:1,c=document.createElement('canvas'),lg=ledger();c.width=W;c.height=Math.ceil((420+items.length*66+(lg?lg.rows.length*33+140:0))*k);
+ const W=load('paper',80)==58?384:576,k=W===384?.86:1,c=document.createElement('canvas'),lg=ledger();c.width=W;c.height=Math.ceil((420+items.length*66+(lg?lg.rows.length*33+140:0))*k+W*.8+80);
  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,W,c.height);g.fillStyle='#000';let y=36*k;
  const line=(s,a='left',z=24,r)=>{z*=k;g.font=`700 ${z}px "Hind Siliguri",sans-serif`;g.textAlign=a;g.fillText(s,a=='center'?W/2:4,y,r?W*.62:W-8);if(r){g.textAlign='right';g.fillText(r,W-4,y,W*.35)}y+=z+9*k};
  const dash=()=>{g.fillRect(0,y-22*k,W,2);y+=12*k};
  line($('shop').value,'center',34);line($('sphone').value,'center');
+ {const bn=(bills.find(x=>x.id===cur)||{}).no;if(bn)line(t('billNo')+' #'+bn)}
  line(t('customer')+': '+$('cname').value+' '+$('cphone').value);line(new Date().toLocaleString('en-IN'));dash();
  items.forEach(i=>{line(i.n);line(`${i.q} × ${money(i.r)}`,'left',24,money(i.q*i.r))});dash();
  if(+$('disc').value)line(t('discount').replace(' ₹',''),'left',24,money(+$('disc').value));line(t('total'),'left',32,money(total()));line(t('paid').replace(' ₹',''),'left',24,money(+$('paid').value||0));line(t('thisBill')+': '+lab(due()));
  if(lg){dash();line(t('history'),'left',26);lg.rows.forEach(x=>line(x[1],'left',22,x[2]));dash();line(lg.sum,'left',22);line(t('khataTotal')+': '+lg.bal,'left',28)}
+ {const amt=payable(),u=amt>0&&upiURL(amt,'Bill'),qc=u&&qrCanvas(u,W*.6);if(qc){const z=Math.round(W*.6);g.drawImage(qc,(W-z)/2,y-10,z,z);y+=z+6;line(t('scanPay')+' '+money(amt),'center',22)}}
  line(t('thanks'),'center',22);
  const out=document.createElement('canvas');out.width=W;out.height=Math.ceil(y+10);out.getContext('2d').drawImage(c,0,0);return out;
 }
@@ -485,7 +585,7 @@ function a4Canvas(){
  rr(60,y,540,170,24,C.rose,'#f3c3cd');tx('👤 '+t('customer'),90,y+48,26,C.m2,'left',480,700);
  tx($('cname').value||'—',90,y+102,40,C.ink,'left',480,800);tx($('cphone').value?'📱 '+$('cphone').value:'',90,y+146,28,C.mut,'left',480,600);
  rr(640,y,540,170,24,C.cream,'#f0d9a2');tx('📅 '+t('date'),670,y+48,26,'#a36b00','left',480,700);
- tx(dstr(cur||Date.now()),670,y+102,40,C.ink,'left',480,800);tx(`# ${String(cur||Date.now()).slice(-6)}`,670,y+146,28,C.mut,'left',480,600);
+ tx(dstr(cur||Date.now()),670,y+102,40,C.ink,'left',480,800);tx(`${t('billNo')} #${(bills.find(x=>x.id===cur)||{}).no||'—'}`,670,y+146,28,C.mut,'left',480,600);
  // items table
  y+=210;rr(60,y,W-120,70,18,lin(60,0,W-60,0,[C.teal,'#14a39d']));
  tx(t('item'),150,y+46,28,'#fff');tx(t('qty'),760,y+46,28,'#fff','right');tx(t('rate').replace(' ₹',''),930,y+46,28,'#fff','right');tx(t('price'),1150,y+46,28,'#fff','right');
@@ -503,7 +603,9 @@ function a4Canvas(){
  rr(bx+20,ty-20,bw-40,70,35,dv>0?'#fde3e3':'#dff3e7');tx(t('thisBill')+': '+lab(dv),bx+bw/2,ty+26,32,dv>0?C.red:C.green,'center',bw-80,800);
  // stamp on left
  rr(60,y,540,bh,28,'#ffffffaa','#eadfcf',2);
- tx(dv>0?'🕓':'✅',330,y+bh/2-10,90,C.ink,'center');tx(dv>0?t('stDue'):t('stPaid'),330,y+bh/2+60,36,dv>0?C.red:C.green,'center',480,800);
+ {const amt=payable(),u=amt>0&&upiURL(amt,'Bill '+((bills.find(x=>x.id===cur)||{}).no||'')),qc=u&&qrCanvas(u,Math.min(bh-90,300));
+  if(qc){const z=Math.min(bh-90,300);g.drawImage(qc,330-z/2,y+18,z,z);tx(`📱 ${t('scanPay')} ${money(amt)}`,330,y+z+58,28,C.teal,'center',500,800)}
+  else{tx(dv>0?'🕓':'✅',330,y+bh/2-10,90,C.ink,'center');tx(dv>0?t('stDue'):t('stPaid'),330,y+bh/2+60,36,dv>0?C.red:C.green,'center',480,800)}}
  y+=bh+40;
  // history
  if(lg){rr(60,y,W-120,64,18,lin(60,0,W-60,0,[C.o,C.gold]));tx('📒 '+t('history'),90,y+43,30,'#fff','left',900,800);y+=84;
@@ -529,16 +631,16 @@ $('wa').onclick=async()=>{
 $('lock').hidden=!load('pin','');
 $('unlock').onclick=()=>{if($('pin').value===load('pin',''))$('lock').hidden=true;else{$('pin').value='';$('pin').placeholder=t('wrongPin')}};
 $('setpin').onclick=()=>{const p=$('newpin').value;$('newpin').value='';if(p.length<4){$('newpin').placeholder=t('pin4');return}if(store('pin',p))$('newpin').placeholder=t('pinSet')};
-$('bk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({shop:$('shop').value,sphone:$('sphone').value,bills,pays:pays()})],{type:'application/json'}));a.download='dokan-backup.json';a.click()};
+$('bk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({shop:$('shop').value,sphone:$('sphone').value,bills,pays:allP()})],{type:'application/json'}));a.download='dokan-backup.json';a.click()};
 $('rs').onchange=async()=>{try{
  const d=JSON.parse(await $('rs').files[0].text());if(!Array.isArray(d.bills)||!Array.isArray(d.pays))throw 0;
  const mix=(a,b)=>[...new Map([...a,...b].map(x=>[x.id,x])).values()].sort((p,q)=>p.id-q.id);
- bills=mix(bills,d.bills);store('bills',bills);store('pays',mix(pays(),d.pays));store('shop',d.shop||'');store('sphone',d.sphone||'');location.reload();
+ bills=mix(bills,d.bills);store('bills',bills);store('pays',mix(allP(),d.pays));store('shop',d.shop||'');store('sphone',d.sphone||'');location.reload();
 }catch{alert(t('notBackup'))}};
 function paperUI(){qa('[data-paper]').forEach(b=>b.className=+b.dataset.paper===load('paper',80)?'gold':'ghost')}
 qa('[data-paper]').forEach(b=>b.onclick=()=>{store('paper',+b.dataset.paper);paperUI()});paperUI();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-show('bill');applyLang();
+seg('pmode',pmode,v=>pmode=v);seg('emode',emode,v=>emode=v);show('bill');applyLang();
 </script>
 <script type="module" src="sync.js"></script>
 </body>
