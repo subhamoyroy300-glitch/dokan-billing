@@ -10,7 +10,8 @@
 :root{--bg:#eef5f3;--card:#ffffff;--ink:#10262e;--mut:#5c7178;--line:#d6e5e2;--deep:#0b3d4f;--teal:#0a7e8c;--sun:#f4b400;--pink:#d63a6e;--ok:#1b8f55;--soft:#e3f1ee;--glow:0 10px 30px #0b3d4f14;color-scheme:light}
 @media(prefers-color-scheme:dark){:root{--bg:#08161b;--card:#0f2329;--ink:#e8f3f1;--mut:#93aeb3;--line:#1f3a42;--teal:#2ec4b6;--sun:#ffc93c;--pink:#ff6f9c;--ok:#4fd18b;--soft:#12303a;--glow:0 10px 30px #0006;color-scheme:dark}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg) radial-gradient(120% 60% at 100% 0,#0a7e8c1f,transparent 60%) no-repeat;color:var(--ink);font:16px/1.45 "Hind Siliguri",sans-serif;padding-bottom:150px}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--bg) radial-gradient(120% 60% at 100% 0,#0a7e8c1f,transparent 60%) no-repeat;color:var(--ink);font:16px/1.45 "Hind Siliguri",sans-serif;padding-bottom:110px}
 main{max-width:560px;margin:auto;padding:0 12px}
 button,input{font:inherit;color:inherit}
 input{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);transition:border-color .2s,box-shadow .2s}
@@ -59,15 +60,18 @@ summary{display:flex;justify-content:space-between;gap:8px;padding:12px 0;cursor
 summary::-webkit-details-marker{display:none}
 .empty{text-align:center;color:var(--mut);padding:24px 8px}
 #msg{min-height:22px;margin:8px 0 0;text-align:center;font-weight:700}
-#bar{position:fixed;left:10px;right:10px;bottom:72px;z-index:5;max-width:540px;margin:auto;display:none;align-items:center;gap:12px;padding:10px 12px 10px 18px;background:linear-gradient(120deg,#0b3d4f,#0a7e8c);color:#d7f3ef;border-radius:20px;box-shadow:0 12px 30px #0b3d4f55}
+#bar{position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:5;max-width:540px;margin:auto;display:none;align-items:center;gap:12px;padding:10px 12px 10px 18px;background:linear-gradient(120deg,#0b3d4f,#0a7e8c);color:#d7f3ef;border-radius:20px;box-shadow:0 12px 30px #0b3d4f55}
 #bar.on{display:flex}#bar span{flex:1;font-size:13px}#bar b{display:block;font:800 24px "Noto Serif Bengali",serif;color:#fff}
 #bar button{padding:11px 20px}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;gap:4px;max-width:560px;margin:auto;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 20px #0b3d4f12}
-nav button{flex:1;background:none;border-radius:14px;padding:7px 2px;font-size:12px;font-weight:700;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px;transition:background .25s,color .25s}
-nav button i{font-style:normal;font-size:20px;line-height:1;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
-nav button.on{color:var(--teal);background:var(--soft)}nav button.on i{transform:translateY(-2px) scale(1.18)}
+#dots{flex:none;width:40px;height:40px;padding:0;border-radius:12px;background:#ffffff1f;border:1px solid #ffffff55;color:#fff;font-size:24px;line-height:1}
+#menu{position:absolute;right:12px;top:calc(100% - 6px);z-index:10;min-width:210px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 40px #0b3d4f40;transform-origin:top right}
+#menu button{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;background:none;color:var(--ink);text-align:left;border-radius:12px;font-size:16px}
+#menu button i{font-style:normal;font-size:20px}
+#menu button.on{background:var(--soft);color:var(--teal)}
+#ptitle{display:flex;align-items:center;gap:8px;margin:0 4px 12px;font:800 20px "Noto Serif Bengali",serif;color:var(--deep)}
+@media(prefers-color-scheme:dark){#ptitle{color:var(--sun)}}
 .sugg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sugg:empty{display:none}.sugg button{background:var(--soft);border:1px solid var(--line);padding:8px 12px;font-size:14px;text-align:left;border-radius:20px}
-#toast{position:fixed;left:16px;right:16px;bottom:150px;z-index:7;max-width:528px;margin:auto;padding:12px 14px;border-radius:16px;background:#10262e;color:#fff;font-weight:700;text-align:center;opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .25s,transform .25s}#toast.on{opacity:1;transform:none}
+#toast{position:fixed;left:16px;right:16px;bottom:100px;z-index:7;max-width:528px;margin:auto;padding:12px 14px;border-radius:16px;background:#10262e;color:#fff;font-weight:700;text-align:center;opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity .25s,transform .25s}#toast.on{opacity:1;transform:none}
 #lock{position:fixed;inset:0;z-index:9;background:var(--bg);padding:25vh 24px}
 @media(prefers-reduced-motion:no-preference){
  .rv{opacity:0;transform:translateY(26px) scale(.97)}
@@ -78,15 +82,27 @@ nav button.on{color:var(--teal);background:var(--soft)}nav button.on i{transform
  @keyframes hin{from{transform:translateY(-100%)}to{transform:none}}
  #mono{animation:pop .7s .2s cubic-bezier(.3,1.6,.5,1) both}
  @keyframes pop{from{transform:rotate(-40deg) scale(.3);opacity:0}to{transform:rotate(-6deg) scale(1);opacity:1}}
+ #menu:not([hidden]){animation:min .22s cubic-bezier(.2,.8,.2,1)}
+ @keyframes min{from{opacity:0;transform:scale(.85) translateY(-6px)}to{opacity:1;transform:none}}
+ #menu:not([hidden]) button{animation:vin .3s both}
+ #menu button:nth-child(2){animation-delay:.03s}#menu button:nth-child(3){animation-delay:.06s}#menu button:nth-child(4){animation-delay:.09s}#menu button:nth-child(5){animation-delay:.12s}
  #bar.on{animation:bin .4s cubic-bezier(.2,.8,.2,1)}
  @keyframes bin{from{transform:translateY(120%)}to{transform:none}}
 }
-@media print{body{padding:0;background:#fff}header,nav,#bar,.np,#editing{display:none!important}.rv{opacity:1!important;transform:none!important}}
+@media print{body{padding:0;background:#fff}header,#ptitle,#bar,.np,#editing{display:none!important}.rv{opacity:1!important;transform:none!important}}
 </style>
 </head>
 <body>
 <main>
-<header><div id="mono" aria-hidden="true">দ</div><h1><span id="shopname"></span><small id="tday"></small></h1><button id="langbtn" class="mini" aria-label="Language"></button></header>
+<header><div id="mono" aria-hidden="true">দ</div><h1><span id="shopname"></span><small id="tday"></small></h1><button id="langbtn" class="mini" aria-label="Language"></button><button id="dots" aria-label="Menu" aria-haspopup="true" aria-expanded="false">⋮</button>
+ <div id="menu" role="menu" hidden>
+  <button role="menuitem" data-v="bill"><i>🧾</i><span data-t="tBill"></span></button>
+  <button role="menuitem" data-v="old"><i>📂</i><span data-t="tOld"></span></button>
+  <button role="menuitem" data-v="khata"><i>📒</i><span data-t="tKhata"></span></button>
+  <button role="menuitem" data-v="rep"><i>📊</i><span data-t="tRep"></span></button>
+  <button role="menuitem" data-v="set"><i>⚙️</i><span data-t="tSet"></span></button>
+ </div></header>
+<div id="ptitle"></div>
 
 <!-- New bill -->
 <section class="view on" id="v-bill">
@@ -161,13 +177,7 @@ nav button.on{color:var(--teal);background:var(--soft)}nav button.on i{transform
 
 <div id="toast" role="status"></div>
 <div id="bar"><span data-t="total"></span><b id="btot">₹0</b><button class="gold" id="barsave" data-t="save"></button></div>
-<nav>
- <button data-v="bill" class="on"><i>🧾</i><span data-t="tBill"></span></button>
- <button data-v="old"><i>📂</i><span data-t="tOld"></span></button>
- <button data-v="khata"><i>📒</i><span data-t="tKhata"></span></button>
- <button data-v="rep"><i>📊</i><span data-t="tRep"></span></button>
- <button data-v="set"><i>⚙️</i><span data-t="tSet"></span></button>
-</nav>
+
 
 <div id="lock" hidden><input id="pin" type="password" inputmode="numeric" style="margin-bottom:8px"><button class="pri" id="unlock" style="width:100%" data-t="open"></button></div>
 
@@ -334,7 +344,7 @@ function itemSugg(){
  $('isugg').replaceChildren(...list.map(i=>btn(`${i.n} · ${money(i.r)}`,'',()=>{$('iname').value=i.n;$('rate').value=i.r;$('isugg').replaceChildren();$('qty').focus();$('qty').select()})));
 }
 function setMsg(k,ok=true){$('msg').textContent=k?t(k):'';$('msg').style.color=ok?'var(--ok)':'var(--bad)'}
-function show(v){view=v;setTimeout(reveal,30);qa('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));qa('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('bar').classList.toggle('on',v==='bill');scrollTo(0,0)}
+function show(v){view=v;setTimeout(reveal,30);qa('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));qa('#menu button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));const mb=document.querySelector(`#menu [data-v=${v}]`);$('ptitle').replaceChildren(el('span',mb.querySelector('i').textContent),el('span',t(mb.querySelector('span').dataset.t)));$('bar').classList.toggle('on',v==='bill');scrollTo(0,0)}
 function draw(){
  $('items').replaceChildren(...(items.length?items.map((i,x)=>{const d=el('div',null,'row');
   d.append(el('span',`${i.n} — ${i.q} × ${money(i.r)}`,'grow'),el('b',money(i.q*i.r)),
@@ -408,12 +418,16 @@ function applyLang(){
  document.documentElement.lang=lang;qa('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));qa('[data-tp]').forEach(e=>e.placeholder=t(e.dataset.tp));
  $('langbtn').textContent=lang==='bn'?'English':'বাংলা';$('pin').placeholder=t('enterPin');
  $('tday').textContent=new Date().toLocaleDateString(lang==='bn'?'bn-IN':'en-IN',{weekday:'long',day:'numeric',month:'long'});
- head();history();
+ head();history();show(view);
 }
 function who(){$('who').textContent=window.ME?`${t('account')}: ${window.ME} (${window.ROLE==='admin'?t('owner'):t('staff')})`:''}
 function head(){who();$('shopname').textContent=$('shop').value.trim()||t('shopDefault');$('mono').textContent=($('shop').value.trim()[0]||'দ')}
 $('langbtn').onclick=()=>{lang=lang==='bn'?'en':'bn';store('lang',lang);applyLang()};
-qa('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+function menu(open){$('menu').hidden=!open;$('dots').setAttribute('aria-expanded',open)}
+$('dots').onclick=e=>{e.stopPropagation();menu($('menu').hidden)};
+qa('#menu button').forEach(b=>b.onclick=()=>{menu(false);show(b.dataset.v)});
+document.addEventListener('click',e=>{if(!$('menu').hidden&&!$('menu').contains(e.target))menu(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false)});
 $('iname').addEventListener('blur',()=>{const n=$('iname').value;for(let i=bills.length-1;i>=0;i--){const f=bills[i].items.find(x=>x.n===n);if(f){if(!$('rate').value)$('rate').value=f.r;break}}});
 $('add').onclick=()=>{const n=$('iname').value.trim(),q=+$('qty').value,r=+$('rate').value;if(!n||q<=0||r<=0){setMsg('needFields',false);$('iname').focus();return}items.push({n,q,r});$('iname').value=$('rate').value='';$('isugg').replaceChildren();$('qty').value=1;setMsg('');draw();$('iname').focus()};
 $('rate').addEventListener('keydown',e=>{if(e.key==='Enter')$('add').click()});
