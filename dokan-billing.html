@@ -11,7 +11,7 @@
 @media(prefers-color-scheme:dark){:root{--bg:#08161b;--card:#0f2329;--ink:#e8f3f1;--mut:#93aeb3;--line:#1f3a42;--teal:#2ec4b6;--sun:#ffc93c;--pink:#ff6f9c;--ok:#4fd18b;--soft:#12303a;--glow:0 10px 30px #0006;color-scheme:dark}}
 *{box-sizing:border-box}
 html,body{overflow-x:clip}
-body{margin:0;background:var(--bg) radial-gradient(120% 60% at 100% 0,#0a7e8c1f,transparent 60%) no-repeat;color:var(--ink);font:16px/1.45 "Hind Siliguri",sans-serif;padding-bottom:180px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Hind Siliguri",sans-serif;padding-bottom:180px}
 main{max-width:560px;margin:auto;padding:0 12px}
 button,input{font:inherit;color:inherit}
 input{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);transition:border-color .2s,box-shadow .2s}
@@ -86,6 +86,25 @@ summary::-webkit-details-marker{display:none}
 #odbanner:not(:empty){display:flex;align-items:center;gap:10px;padding:12px 14px;margin-bottom:14px;border-radius:16px;background:#d63a6e18;border:1px solid #d63a6e55;color:var(--pink);font-weight:700}#odbanner span{flex:1}
 #daily{position:fixed;inset:0;z-index:8;background:#06161bcc;place-items:center;padding:20px}#daily:not([hidden]){display:grid}#daily .dcard{width:100%;max-width:420px;margin:0}
 #brand,#mono{cursor:pointer;-webkit-tap-highlight-color:transparent}#mono.spin{animation:spin .5s linear infinite!important}@keyframes spin{to{transform:rotate(354deg)}}
+#bgfx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#bgfx b{position:absolute;border-radius:50%;opacity:.55}
+#bgfx .b1{width:70vmax;height:70vmax;left:-25vmax;top:-20vmax;background:radial-gradient(circle,#0a7e8c40,transparent 65%)}
+#bgfx .b2{width:60vmax;height:60vmax;right:-25vmax;top:30vh;background:radial-gradient(circle,#f4b40038,transparent 65%)}
+#bgfx .b3{width:55vmax;height:55vmax;left:10vw;bottom:-30vmax;background:radial-gradient(circle,#12a39a35,transparent 65%)}
+#bgfx i{position:absolute;bottom:-40px;font:800 var(--z) "Noto Serif Bengali",serif;font-style:normal;color:var(--teal);opacity:0}
+@media(prefers-color-scheme:dark){#bgfx b{opacity:.8}#bgfx i{color:var(--sun)}}
+@media(prefers-reduced-motion:no-preference){
+ #bgfx b{will-change:transform}
+ #bgfx .b1{animation:drift1 24s ease-in-out infinite alternate}
+ #bgfx .b2{animation:drift2 30s ease-in-out infinite alternate}
+ #bgfx .b3{animation:drift3 27s ease-in-out infinite alternate}
+ @keyframes drift1{to{transform:translate(18vw,22vh) scale(1.15)}}
+ @keyframes drift2{to{transform:translate(-22vw,-18vh) scale(.9)}}
+ @keyframes drift3{to{transform:translate(14vw,-26vh) scale(1.1)}}
+ #bgfx i{animation:rise var(--t) linear var(--d) infinite}
+ @keyframes rise{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.14}85%{opacity:.14}100%{transform:translateY(-110vh) rotate(40deg);opacity:0}}
+}
+@media print{#bgfx{display:none}}
 #lock{position:fixed;inset:0;z-index:9;background:var(--bg);padding:25vh 24px}
 @media(prefers-reduced-motion:no-preference){
  .rv{opacity:0;transform:translateY(26px) scale(.97)}
@@ -105,6 +124,7 @@ summary::-webkit-details-marker{display:none}
 </style>
 </head>
 <body>
+<div id="bgfx" aria-hidden="true"><b class="b1"></b><b class="b2"></b><b class="b3"></b><i style="left:6%;--t:22s;--d:-3s;--z:22px">₹</i><i style="left:18%;--t:28s;--d:-15s;--z:16px">₹</i><i style="left:31%;--t:25s;--d:-8s;--z:28px">₹</i><i style="left:46%;--t:31s;--d:-20s;--z:18px">₹</i><i style="left:58%;--t:24s;--d:-11s;--z:24px">₹</i><i style="left:71%;--t:29s;--d:-2s;--z:15px">₹</i><i style="left:83%;--t:26s;--d:-17s;--z:26px">₹</i><i style="left:93%;--t:33s;--d:-9s;--z:19px">₹</i></div>
 <main>
 <header><div id="mono" aria-hidden="true">দ</div><h1 id="brand" role="button" tabindex="0" title="Refresh"><span id="shopname"></span><small id="tday"></small></h1><button id="langbtn" class="mini" aria-label="Language"></button></header>
 <div id="ptitle"></div>
