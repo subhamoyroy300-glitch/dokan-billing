@@ -85,6 +85,7 @@ header.small #tabs{margin-top:8px}header.small #tabs button span{display:none}he
 .sw{display:flex;align-items:center;gap:12px;padding:6px 0;cursor:pointer}.sw input{appearance:none;flex:none;width:46px;height:28px;border-radius:20px;background:var(--line);position:relative;transition:background .2s;cursor:pointer}.sw input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:left .2s}.sw input:checked{background:var(--teal)}.sw input:checked::after{left:21px}
 #odbanner:not(:empty){display:flex;align-items:center;gap:10px;padding:12px 14px;margin-bottom:14px;border-radius:16px;background:#d63a6e18;border:1px solid #d63a6e55;color:var(--pink);font-weight:700}#odbanner span{flex:1}
 #daily{position:fixed;inset:0;z-index:8;background:#06161bcc;place-items:center;padding:20px}#daily:not([hidden]){display:grid}#daily .dcard{width:100%;max-width:420px;margin:0}
+#brand,#mono{cursor:pointer;-webkit-tap-highlight-color:transparent}#mono.spin{animation:spin .5s linear infinite!important}@keyframes spin{to{transform:rotate(354deg)}}
 #lock{position:fixed;inset:0;z-index:9;background:var(--bg);padding:25vh 24px}
 @media(prefers-reduced-motion:no-preference){
  .rv{opacity:0;transform:translateY(26px) scale(.97)}
@@ -105,7 +106,7 @@ header.small #tabs{margin-top:8px}header.small #tabs button span{display:none}he
 </head>
 <body>
 <main>
-<header><div id="mono" aria-hidden="true">দ</div><h1><span id="shopname"></span><small id="tday"></small></h1><button id="langbtn" class="mini" aria-label="Language"></button>
+<header><div id="mono" aria-hidden="true">দ</div><h1 id="brand" role="button" tabindex="0" title="Refresh"><span id="shopname"></span><small id="tday"></small></h1><button id="langbtn" class="mini" aria-label="Language"></button>
 <nav id="tabs">
  <button data-v="bill"><i>🧾</i><span data-t="tBill"></span></button>
  <button data-v="old"><i>📂</i><span data-t="tOld"></span></button>
@@ -697,6 +698,8 @@ qa('[data-paper]').forEach(b=>b.onclick=()=>{store('paper',+b.dataset.paper);pap
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 function autoUI(){const a=AU();const b=$('asave');b.replaceChildren(...[['none',t('none')],['print','🖨 '+t('printS')],['wa','💬 WhatsApp']].map(([v,l])=>btn(l,v===a.save?'on':'',()=>{setAU('save',v);autoUI()})));
  [['anew','newb'],['adaily','daily'],['aod','od'],['asnap','snap']].forEach(([id,k])=>{$(id).checked=a[k];$(id).onchange=()=>{setAU(k,$(id).checked);renderOd();if(k==='snap'&&$(id).checked)snapDaily()}});renderSnaps()}
+function refresh(){$('mono').classList.add('spin');setTimeout(()=>location.reload(),350)}
+['brand','mono'].forEach(id=>$(id).addEventListener('click',refresh));$('brand').addEventListener('keydown',e=>{if(e.key==='Enter')refresh()});
 $('dok').onclick=()=>$('daily').hidden=true;
 seg('pmode',pmode,v=>pmode=v);seg('emode',emode,v=>emode=v);show('bill');applyLang();autoUI();
 setTimeout(()=>{maybeDaily();snapDaily()},3500);
