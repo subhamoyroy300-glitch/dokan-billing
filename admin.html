@@ -43,6 +43,8 @@ button.go{background:var(--teal);color:#fff}button.stop{background:none;border:1
 .sw i{flex:none;position:relative;width:44px;height:24px;border-radius:12px;background:#8a99a3;transition:.2s}
 .sw i:after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px #0004}
 .sw.on i{background:var(--ok)}.sw.on i:after{left:23px}
+.sw.big{width:100%;margin-top:12px;padding:12px 14px;font-size:15.5px}.sw.big.on{background:#1b8f5522}
+.plansw .sw.on{border-color:#0f8f9a;color:#0f8f9a;background:#0f8f9a14}.plansw .sw.on i{background:#0f8f9a}
 .sw small{display:block;font-size:10.5px;font-weight:700;opacity:.8}
 .price{margin-top:8px;font-size:13px;color:var(--mut);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.price button{padding:5px 10px;font-size:12px}
 #toast{position:fixed;left:16px;right:16px;bottom:24px;max-width:528px;margin:auto;padding:12px;border-radius:14px;background:#10262e;color:#fff;text-align:center;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none}#toast.on{opacity:1}
@@ -78,8 +80,12 @@ function toast(s){const e=$('toast');e.textContent=s;e.classList.add('on');clear
 function state(a){if(a.ok===true)return a.until&&a.until<=Date.now()?'exp':'on';return a.off?'off':'wait'}
 const LBL={on:'✅ চালু',wait:'⏳ অপেক্ষায়',exp:'⌛ মেয়াদ শেষ',off:'⛔ বন্ধ'};
 async function set(id,data,msg){try{await updateDoc(doc(db,'accounts',id),data);toast(msg)}catch(e){toast('হলো না: '+e.code)}}
-function extend(a,days,trial){const base=a.ok===true&&a.until&&a.until>Date.now()?a.until:Date.now();return{ok:true,off:false,trial:!!trial,until:base+days*D,...(a.feats?{}:{feats:ALL})}}
-async function approve(a,r){const d=r.k==='l'?{ok:true,off:false,trial:false,until:deleteField(),...(a.feats?{}:{feats:ALL})}:extend(a,r.k==='y'?365:30);try{await updateDoc(doc(db,'accounts',a.id),d);await deleteDoc(doc(db,'payreq',a.id));toast(`✅ ${a.name||a.email}: ${r.label} চালু হলো`)}catch(e){toast('হলো না: '+e.code)}}
+function extend(a,days,trial,plan){const base=a.ok===true&&a.until&&a.until>Date.now()?a.until:Date.now();return{ok:true,off:false,trial:!!trial,plan:plan||(trial?'t':days>=365?'y':'m'),until:base+days*D,...(a.feats?{}:{feats:ALL})}}
+function curPlan(a){if(a.ok!==true)return null;if(!a.until)return'l';if(a.until<=Date.now())return null;return a.plan||(a.trial?'t':'m')}
+const PLN=[['m','📅 ১ মাস',30],['y','📆 ১ বছর',365],['l','♾️ আজীবন',0],['t','🎁 ৭ দিন ট্রায়াল',7]];
+function swBtn(label,on,sub,fn,big){const b=el('button',null,'sw'+(on?' on':'')+(big?' big':''));b.innerHTML=`<span>${label}<small>${sub}</small></span><i></i>`;b.onclick=fn;return b}
+function setPlan(a,k){if(k==='l')return set(a.id,{ok:true,off:false,trial:false,plan:'l',until:deleteField(),...(a.feats?{}:{feats:ALL})},'আজীবন চালু হলো');const p=PLN.find(x=>x[0]===k);return set(a.id,extend(a,p[2],k==='t',k),p[1].slice(3)+' চালু হলো')}
+async function approve(a,r){const d=r.k==='l'?{ok:true,off:false,trial:false,plan:'l',until:deleteField(),...(a.feats?{}:{feats:ALL})}:extend(a,r.k==='y'?365:30);try{await updateDoc(doc(db,'accounts',a.id),d);await deleteDoc(doc(db,'payreq',a.id));toast(`✅ ${a.name||a.email}: ${r.label} চালু হলো`)}catch(e){toast('হলো না: '+e.code)}}
 async function reject(a){if(!confirm('এই পেমেন্ট মেলেনি? রিকোয়েস্ট মুছে যাবে।'))return;try{await deleteDoc(doc(db,'payreq',a.id));toast('রিকোয়েস্ট মুছে দেওয়া হলো')}catch(e){toast('হলো না: '+e.code)}}
 const order={wait:0,exp:1,on:2,off:3};
 function render(){
@@ -93,14 +99,18 @@ function render(){
   l.append(el('b',a.name||'—'),el('div',a.email,'m'),el('div',`যোগ দিয়েছে ${a.created?ds(a.created):'—'}`+(a.ok===true?` · মেয়াদ ${a.until?ds(a.until):'আজীবন'}`:''),'m'));
   top.append(l,el('span',(a.trial&&st==='on'?'🎁 ট্রায়াল':LBL[st]),'badge'));card.append(top);
   const r=REQ[a.id];if(r){card.classList.add('hasreq');const pb=el('div',null,'payreq');pb.append(el('b',`💰 টাকা দিয়েছে বলছে: ${r.label} — ₹${r.amt}`),el('div',`UTR: ${r.utr||'দেয়নি'} · ${new Date(r.at).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}`,'m'),el('div','আপনার UPI অ্যাপে টাকা এসেছে কিনা মিলিয়ে নিন','m'));const pa=el('div',null,'acts');const y=el('button','✅ টাকা পেয়েছি, চালু করুন','go');y.onclick=()=>approve(a,r);const n=el('button','✕ পাইনি','stop');n.onclick=()=>reject(a);pa.append(y,n);pb.append(pa);card.append(pb)}
-  const acts=el('div',null,'acts');
-  const B=(t,c,f)=>{const b=el('button',t,c);b.onclick=f;acts.append(b)};
-  B('+১ মাস','go',()=>set(a.id,extend(a,30),'১ মাস বাড়ানো হলো'));
-  B('+১ বছর','go',()=>set(a.id,extend(a,365),'১ বছর বাড়ানো হলো'));
-  B('আজীবন','',()=>set(a.id,{ok:true,off:false,until:deleteField(),...(a.feats?{}:{feats:ALL})},'আজীবন চালু হলো'));
-  if(a.ok===true)B('বন্ধ','stop',()=>set(a.id,{ok:false,off:true},'অ্যাকাউন্ট বন্ধ হলো'));
-  else B('৭ দিন ট্রায়াল','',()=>set(a.id,extend(a,7,true),'৭ দিনের ট্রায়াল চালু'));
-  card.append(acts);
+  const cp=curPlan(a),live=!!cp;
+  card.append(swBtn('🔌 অ্যাকাউন্ট',live,live?'ON · চালু — চাপলে বন্ধ':(st==='exp'?'OFF · মেয়াদ শেষ':'OFF · বন্ধ — চাপলে চালু'),()=>{
+   if(live){if(confirm((a.name||a.email)+' — অ্যাকাউন্ট বন্ধ করবেন?'))set(a.id,{ok:false,off:true},'অ্যাকাউন্ট বন্ধ হলো')}
+   else if(a.off&&a.until&&a.until>Date.now())set(a.id,{ok:true,off:false},'অ্যাকাউন্ট আবার চালু');
+   else setPlan(a,'t')},true));
+  const pg=el('div',null,'feats plansw');
+  PLN.forEach(([k,l,days])=>{const on=cp===k;
+   pg.append(swBtn(l,on,on?(k==='l'?'ON · চিরকাল':'ON · '+ds(a.until)+' পর্যন্ত'):'OFF',()=>{
+    if(on){if(k==='l'){toast('আজীবন চালু আছে — বন্ধ করতে উপরের 🔌 সুইচ');return}
+     if(confirm(`আরও ${l.slice(3)} মেয়াদ বাড়াবেন?\n(বন্ধ করতে উপরের 🔌 অ্যাকাউন্ট সুইচ)`))setPlan(a,k);return}
+    if(confirm(`${a.name||a.email} — ${l.slice(3)} চালু করবেন?`))setPlan(a,k)}))});
+  card.append(pg);
   const fs=a.feats||(a.ok?ALL:{}),fr=el('div',null,'feats');
   FE.forEach(([k,l])=>{const b=el('button',null,'sw'+(fs[k]?' on':''));b.innerHTML=`<span>${l}<small>${fs[k]?'ON · চালু':'OFF · বন্ধ'}</small></span><i></i>`;b.onclick=()=>set(a.id,{feats:{...ALL,...Object.fromEntries(FE.map(([x])=>[x,!!fs[x]])),[k]:!fs[k]}},l+(fs[k]?' বন্ধ':' চালু'));fr.append(b)});
   card.append(fr);
