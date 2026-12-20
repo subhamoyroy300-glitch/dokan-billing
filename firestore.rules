@@ -1,16 +1,24 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
-    function admin() { return request.auth != null && request.auth.token.email_verified
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.email_verified
       && request.auth.token.email == 'subhamoyroy2018@gmail.com'; }
-    function staff() { return request.auth != null
-      && get(/databases/$(db)/documents/users/$(request.auth.uid)).data.ok == true; }
-    match /users/{uid} {
-      allow read: if admin() || (request.auth != null && request.auth.uid == uid);
-      allow create: if request.auth != null && request.auth.uid == uid && request.resource.data.ok == false;
-      allow update, delete: if admin();
+    function acc() { return get(/databases/$(db)/documents/accounts/$(request.auth.uid)).data; }
+    function active() { return isAdmin() || (acc().ok == true
+      && (!('until' in acc()) || acc().until == null || acc().until == 0 || acc().until > request.time.toMillis())); }
+
+    // Protita dokaner account: malik nije shudhu "ok:false" diye toiri korte pare, chalu/bondho korbe admin
+    match /accounts/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create: if signedIn() && request.auth.uid == uid && request.resource.data.ok == false
+        && !('until' in request.resource.data);
+      allow update, delete: if isAdmin();
     }
-    match /bills/{id} { allow read, create, update: if admin() || staff(); allow delete: if admin(); }
-    match /pays/{id}  { allow read, create, update: if admin() || staff(); allow delete: if admin(); }
+
+    // Protita dokaner nijer data: shudhu sei dokan dekhte/likhte pare, admin-o na
+    match /shops/{uid}/{col}/{id} {
+      allow read, write: if signedIn() && request.auth.uid == uid && active();
+    }
   }
 }
