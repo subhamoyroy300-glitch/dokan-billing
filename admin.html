@@ -33,6 +33,10 @@ button.go{background:var(--teal);color:#fff}button.stop{background:none;border:1
 #in{display:block;width:100%;margin:30vh 0 0;padding:16px;font-size:17px;background:linear-gradient(135deg,#0a7e8c,#0b3d4f);color:#fff;border-radius:16px}
 #app[hidden],#in[hidden]{display:none}
 .empty{text-align:center;color:var(--mut);padding:24px}
+.cfg{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:12px}.cfg summary{font-weight:700;cursor:pointer;padding:4px 0}.cfg label{display:block}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.feats{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.feats button{padding:7px 10px;border-radius:20px;font-size:13px;background:none;border:1.5px solid var(--line);color:var(--mut)}.feats button.on{background:#1b8f5520;border-color:var(--ok);color:var(--ok)}
+.price{margin-top:8px;font-size:13px;color:var(--mut);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.price button{padding:5px 10px;font-size:12px}
 #toast{position:fixed;left:16px;right:16px;bottom:24px;max-width:528px;margin:auto;padding:12px;border-radius:14px;background:#10262e;color:#fff;text-align:center;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none}#toast.on{opacity:1}
 </style>
 </head>
@@ -42,6 +46,12 @@ button.go{background:var(--teal);color:#fff}button.stop{background:none;border:1
 <button id="in">Google দিয়ে লগইন</button>
 <div id="app" hidden>
  <div class="stats" id="stats"></div>
+ <details class="cfg" id="cfgbox"><summary>⚙️ প্ল্যানের দাম ও আপনার UPI</summary>
+  <label class="m">আপনার UPI আইডি (দোকান এখানে টাকা দেবে)</label><input id="cupi" placeholder="name@okaxis" autocapitalize="off" spellcheck="false">
+  <label class="m">নাম (UPI-তে দেখাবে)</label><input id="cname" placeholder="Subhamoy Roy">
+  <div class="g3"><label class="m">১ মাস ₹<input id="cm" type="number" min="0"></label><label class="m">১ বছর ₹<input id="cy" type="number" min="0"></label><label class="m">আজীবন ₹<input id="cl" type="number" min="0"></label></div>
+  <button class="go" id="csave" style="width:100%">সেভ করুন</button>
+ </details>
  <input id="q" type="search" placeholder="নাম বা Gmail খুঁজুন">
  <div class="chips" id="chips"></div>
  <div id="list"></div>
@@ -49,16 +59,17 @@ button.go{background:var(--teal);color:#fff}button.stop{background:none;border:1
 </main>
 <div id="toast"></div>
 <script type="module">
-import {db,ADMIN,login,watch,doc,updateDoc,deleteField,onSnapshot,collection} from "./fb.js";
+import {db,ADMIN,login,watch,doc,updateDoc,setDoc,deleteField,onSnapshot,collection} from "./fb.js";
 const $=i=>document.getElementById(i);
 const el=(t,txt,c)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e};
 const ds=ms=>new Date(ms).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
-const D=864e5;let accs=[],filter='all';
+const D=864e5;let accs=[],filter='all',PL={m:99,y:999,l:2999};
+const FE=[['bill','🧾 বিল+প্রিন্ট'],['khata','📒 খাতা+রিমাইন্ডার'],['report','📊 রিপোর্ট+খরচ'],['voice','🎤 ভয়েস']],ALL={bill:true,khata:true,report:true,voice:true};
 function toast(s){const e=$('toast');e.textContent=s;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2500)}
 function state(a){if(a.ok===true)return a.until&&a.until<=Date.now()?'exp':'on';return a.off?'off':'wait'}
 const LBL={on:'✅ চালু',wait:'⏳ অপেক্ষায়',exp:'⌛ মেয়াদ শেষ',off:'⛔ বন্ধ'};
 async function set(id,data,msg){try{await updateDoc(doc(db,'accounts',id),data);toast(msg)}catch(e){toast('হলো না: '+e.code)}}
-function extend(a,days){const base=a.ok===true&&a.until&&a.until>Date.now()?a.until:Date.now();return{ok:true,off:false,until:base+days*D}}
+function extend(a,days){const base=a.ok===true&&a.until&&a.until>Date.now()?a.until:Date.now();return{ok:true,off:false,until:base+days*D,...(a.feats?{}:{feats:ALL})}}
 const order={wait:0,exp:1,on:2,off:3};
 function render(){
  const c={all:accs.length,on:0,wait:0,exp:0,off:0};accs.forEach(a=>c[state(a)]++);
@@ -74,10 +85,17 @@ function render(){
   const B=(t,c,f)=>{const b=el('button',t,c);b.onclick=f;acts.append(b)};
   B('+১ মাস','go',()=>set(a.id,extend(a,30),'১ মাস বাড়ানো হলো'));
   B('+১ বছর','go',()=>set(a.id,extend(a,365),'১ বছর বাড়ানো হলো'));
-  B('আজীবন','',()=>set(a.id,{ok:true,off:false,until:deleteField()},'আজীবন চালু হলো'));
+  B('আজীবন','',()=>set(a.id,{ok:true,off:false,until:deleteField(),...(a.feats?{}:{feats:ALL})},'আজীবন চালু হলো'));
   if(a.ok===true)B('বন্ধ','stop',()=>set(a.id,{ok:false,off:true},'অ্যাকাউন্ট বন্ধ হলো'));
   else B('৭ দিন ট্রায়াল','',()=>set(a.id,extend(a,7),'৭ দিনের ট্রায়াল চালু'));
-  card.append(acts);return card}):[el('p','কোনো অ্যাকাউন্ট নেই','empty')]));
+  card.append(acts);
+  const fs=a.feats||(a.ok?ALL:{}),fr=el('div',null,'feats');
+  FE.forEach(([k,l])=>{const b=el('button',(fs[k]?'✓ ':'✕ ')+l,fs[k]?'on':'');b.onclick=()=>set(a.id,{feats:{...ALL,...Object.fromEntries(FE.map(([x])=>[x,!!fs[x]])),[k]:!fs[k]}},l+(fs[k]?' বন্ধ':' চালু'));fr.append(b)});
+  card.append(fr);
+  const pr=a.price||{},pe=el('div',null,'price');pe.append(el('span',`দাম: ১ মাস ₹${pr.m??PL.m} · ১ বছর ₹${pr.y??PL.y} · আজীবন ₹${pr.l??PL.l}`+(a.price?' (আলাদা)':'')));
+  const eb=el('button','✎ এই দোকানের দাম');eb.onclick=()=>{const v=prompt('এই দোকানের দাম লিখুন: ১ মাস, ১ বছর, আজীবন (কমা দিয়ে)\nখালি রাখলে সবার দাম থাকবে',[pr.m??PL.m,pr.y??PL.y,pr.l??PL.l].join(', '));if(v===null)return;if(!v.trim()){set(a.id,{price:deleteField()},'সবার দাম');return}const[m,y,l]=v.split(/[,\s]+/).map(Number);set(a.id,{price:{m:m||0,y:y||0,l:l||0}},'দাম সেভ হলো')};pe.append(eb);
+  card.append(pe);
+  return card}):[el('p','কোনো অ্যাকাউন্ট নেই','empty')]));
 }
 $('q').oninput=render;
 $('mono').onclick=()=>{$('mono').classList.add('spin');setTimeout(()=>location.reload(),350)};
@@ -86,6 +104,8 @@ watch(u=>{
  if(!u){$('in').hidden=false;$('app').hidden=true;return}
  if(u.email!==ADMIN){$('in').textContent='শুধু অ্যাডমিন ('+ADMIN+') খুলতে পারবে';$('in').hidden=false;$('app').hidden=true;return}
  $('in').hidden=true;$('app').hidden=false;
+ onSnapshot(doc(db,'meta','plans'),s=>{const d=s.data()||{};PL={...PL,...d};['upi','name'].forEach(k=>{if(document.activeElement!==$('c'+k))$('c'+k).value=d[k]||''});['m','y','l'].forEach(k=>{if(document.activeElement!==$('c'+k))$('c'+k).value=PL[k]});if(!d.upi)$('cfgbox').open=true;render()},()=>{});
+ $('csave').onclick=async()=>{const d={upi:$('cupi').value.trim(),name:$('cname').value.trim(),m:+$('cm').value||0,y:+$('cy').value||0,l:+$('cl').value||0};if(d.upi&&!/^[\w.\-]+@[\w.\-]+$/.test(d.upi)){toast('UPI আইডি ঠিক নয়');return}try{await setDoc(doc(db,'meta','plans'),d,{merge:true});toast('সেভ হলো');$('cfgbox').open=false}catch(e){toast('হলো না: '+e.code)}};
  onSnapshot(collection(db,'accounts'),s=>{accs=s.docs.map(d=>({id:d.id,...d.data()}));render()},e=>toast('হলো না: '+e.code));
 });
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

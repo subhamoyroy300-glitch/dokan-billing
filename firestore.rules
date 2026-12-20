@@ -17,6 +17,11 @@ service cloud.firestore {
     }
 
     // Protita dokaner nijer data: shudhu sei dokan dekhte/likhte pare, admin-o na
+    // Plan-er dam ar admin-er UPI: sobai porte pare, shudhu admin bodlate pare
+    match /meta/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
     match /shops/{uid}/{col}/{id} {
       allow read, write: if signedIn() && request.auth.uid == uid && active();
     }

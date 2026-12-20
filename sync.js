@@ -1,19 +1,47 @@
 import {db,ADMIN,SUPPORT,login,logout,watch,doc,setDoc,getDoc,deleteDoc,onSnapshot,collection} from "./fb.js";
 import {config} from "./firebase-config.js";
 if(config.apiKey==="PASTE")throw new Error("Firebase config not set; running offline");
+const ALL={bill:true,khata:true,report:true,voice:true};
+window.FEATS={};window.PLANS={m:99,y:999,l:2999};
 
-// ---------- login / waiting screen ----------
+// ---------- login / recharge screen ----------
 const gate=document.createElement('div');gate.id='gate';
-gate.innerHTML=`<div class="gbox"><div class="glogo">🧾</div><h2 class="gtitle"></h2><p class="gmsg m"></p><div class="gacts"></div></div>`;
+gate.innerHTML=`<div class="gbox"><div class="glogo">🧾</div><h2 class="gtitle"></h2><p class="gmsg m"></p><div class="gplans"></div><div class="gacts"></div></div>`;
 document.body.append(gate);
 const G=s=>gate.querySelector(s);
-function screen(title,msg,buttons){G('.gtitle').textContent=title;G('.gmsg').textContent=msg;G('.gacts').replaceChildren(...buttons);gate.hidden=false}
 const B=(txt,cls,fn)=>{const b=document.createElement('button');b.textContent=txt;b.className=cls;b.onclick=fn;return b};
+function screen(title,msg,buttons,plans){G('.gtitle').textContent=title;G('.gmsg').textContent=msg;G('.gacts').replaceChildren(...buttons);G('.gplans').replaceChildren();if(plans)renderPlans(G('.gplans'));gate.hidden=false}
 const contact=email=>B('💬 '+t('contactUs'),'wa',()=>window.open(`https://wa.me/${SUPPORT}?text=${encodeURIComponent(t('activateMsg')+'\n'+email)}`,'_blank'));
 const out=()=>B(t('logout'),'ghost',()=>logout());
-const retry=()=>B('🔄 '+(t('retry')),'gold',()=>location.reload());
+const retry=()=>B('🔄 '+t('retry'),'gold',()=>location.reload());
 const why=(e,email)=>`${email||''}\n⚠️ ${e&&(e.code||'')} ${e&&(e.message||e)}`.trim();
 window.appLogout=()=>logout();
+
+// Plan beche admin-er UPI-te taka, tarpor WhatsApp-e janano
+let ACC={};
+function prices(){const p={...window.PLANS,...(ACC.price||{})};return[['m',t('plan1m')],['y',t('plan1y')],['l',t('planLife')]].map(([k,l])=>({k,l,a:+p[k]||0})).filter(x=>x.a>0)}
+function renderPlans(box){
+ const list=prices();let pick=list[1]||list[0];
+ const draw=()=>{
+  const row=document.createElement('div');row.className='plans';
+  list.forEach(p=>{const b=B(`${p.l}\n₹${p.a}`,'plan'+(p===pick?' on':''),()=>{pick=p;draw()});row.append(b)});
+  const kids=[row];
+  const upi=(window.PLANS.upi||'').trim();
+  if(pick&&/^[\w.\-]+@[\w.\-]+$/.test(upi)){
+   const u=`upi://pay?pa=${upi}&pn=${encodeURIComponent(window.PLANS.name||'Dokan Billing')}&am=${pick.a}.00&cu=INR&tn=${encodeURIComponent('Dokan Billing '+pick.k)}`;
+   const q=typeof qrCanvas==='function'&&qrCanvas(u,360);
+   const w=document.createElement('div');w.className='payqr';
+   if(q)w.append(q);
+   const cap=document.createElement('b');cap.textContent=`📱 ${t('scanPay')} ₹${pick.a}`;w.append(cap);
+   const open=B(t('payApp'),'pri',()=>{location.href=u});
+   kids.push(w,open);
+  }
+  kids.push(B('💬 '+t('paidTell'),'wa',()=>window.open(`https://wa.me/${SUPPORT}?text=${encodeURIComponent(`${t('paidMsg')}\n${t('plan')}: ${pick?pick.l:''} — ₹${pick?pick.a:''}\nGmail: ${window.ME||''}\nUTR: `)}`,'_blank')));
+  box.replaceChildren(...kids);
+ };
+ draw();
+}
+window.renderPlans=renderPlans;
 
 // ---------- per-shop storage ----------
 let uid=null;
@@ -37,26 +65,28 @@ function start(){
  },e=>{stop();screen(t('accOff'),why(e,window.ME),[retry(),contact(window.ME||''),out()])}));
 }
 
-let accUnsub=null;
+let accUnsub=null,planUnsub=null;
 watch(async u=>{
- stop();if(accUnsub){accUnsub();accUnsub=null}
- window.ROLE=null;window.ME=u?.email||null;window.UNTIL=null;uid=u?.uid||null;
+ stop();if(accUnsub){accUnsub();accUnsub=null}if(planUnsub){planUnsub();planUnsub=null}
+ window.ROLE=null;window.ME=u?.email||null;window.UNTIL=null;window.FEATS={};uid=u?.uid||null;
  if(!u){screen(t('appName'),t('loginMsg'),[B(t('login'),'pri',login)]);return}
- // ek phone-e onno account login korle ager dokaner data muche dao
  if(load('uid',null)!==u.uid){local('bills',[]);local('pays',[]);bills=[];local('uid',u.uid);history()}
  window.ROLE='owner';head();
  screen(t('appName'),t('checking'),[]);
+ planUnsub=onSnapshot(doc(db,'meta','plans'),s=>{window.PLANS={...window.PLANS,...(s.data()||{})}},()=>{});
  const me=doc(db,'accounts',u.uid);
  try{
   if(!(await getDoc(me)).exists())await setDoc(me,{name:u.displayName||'',email:u.email,ok:false,created:Date.now()});
  }catch(e){screen(t('accOff'),why(e,u.email),[retry(),contact(u.email),out()]);return}
  accUnsub=onSnapshot(me,s=>{
-  const a=s.data()||{},isAdmin=u.email===ADMIN,valid=isAdmin||(a.ok===true&&(!a.until||a.until>Date.now()));
-  window.UNTIL=isAdmin?0:(a.until||0);head();
+  const a=ACC=s.data()||{},isAdmin=u.email===ADMIN,valid=isAdmin||(a.ok===true&&(!a.until||a.until>Date.now()));
+  window.UNTIL=isAdmin?0:(a.until||0);
+  window.FEATS=isAdmin?{...ALL}:(a.feats||(a.ok?{...ALL}:{}));
+  head();if(window.applyLocks)applyLocks();
   if(valid){gate.hidden=true;start();return}
   stop();
-  if(a.ok===true&&a.until&&a.until<=Date.now())screen(t('expired'),`${t('expiredOn')} ${new Date(a.until).toLocaleDateString('en-IN')} · ${u.email}`,[contact(u.email),out()]);
+  if(a.ok===true&&a.until&&a.until<=Date.now())screen(t('expired'),`${t('expiredOn')} ${new Date(a.until).toLocaleDateString('en-IN')} · ${u.email}\n${t('rechargeMsg')}`,[out()],true);
   else if(a.ok===false&&a.off)screen(t('accOff'),u.email+'\n'+t('offMsg'),[contact(u.email),out()]);
-  else screen(t('waitAcc'),`${u.email}\n${t('waitAccMsg')}`,[contact(u.email),out()]);
+  else screen(t('waitAcc'),`${u.email}\n${t('rechargeMsg')}`,[out()],true);
  },e=>screen(t('accOff'),why(e,u.email),[retry(),contact(u.email),out()]));
 });
