@@ -160,6 +160,9 @@ summary::-webkit-details-marker{display:none}
 @keyframes pop{from{transform:scale(0)}}
 .fs+.fs{border-top:1px dashed rgba(127,150,160,.22);padding-top:18px}.fs+.fs>h2>.step{top:18px}.fs+.fs:not(:last-child):after{top:54px}
 @media (prefers-reduced-motion:reduce){.bform:before,.fs,.fs:after,.fs>h2>.step{animation:none!important}.fs:after{transform:none}}
+#bar .mic{margin:0 -4px 0 -8px;width:44px;height:44px;flex:none;background:#ffffff22;border:1.5px solid #ffffff55;box-shadow:none}#bar .mic.live{background:#d63a6e;border-color:#d63a6e}
+#vlive{position:fixed;left:14px;right:14px;bottom:calc(158px + env(safe-area-inset-bottom));z-index:6;max-width:520px;margin:auto;padding:12px 16px;border-radius:18px;background:#d63a6e;color:#fff;font-weight:700;font-size:15px;line-height:1.45;box-shadow:0 12px 30px #d63a6e55;opacity:0;transform:translateY(14px) scale(.96);pointer-events:none;transition:.25s}
+#vlive.on{opacity:1;transform:none}
 </style>
 </head>
 <body>
@@ -303,7 +306,8 @@ summary::-webkit-details-marker{display:none}
  <button data-v="set"><i>⚙️</i><span data-t="tSet"></span></button>
 </div></div>
 <div id="daily" hidden><div class="dcard card"><h2 id="dtitle"></h2><div id="dbody"></div><div class="g" style="margin-top:12px"><button class="wa" id="dsend"></button><button class="pri" id="dok" data-t="ok"></button></div></div></div>
-<div id="bar"><span data-t="total"></span><b id="btot">₹0</b><button class="gold" id="barsave" data-t="save"></button></div>
+<div id="vlive" aria-live="polite"></div>
+<div id="bar"><button class="mic" id="barmic" type="button" aria-label="Voice">🎤</button><span data-t="total"></span><b id="btot">₹0</b><button class="gold" id="barsave" data-t="save"></button></div>
 
 
 <div id="lock" hidden><input id="pin" type="password" inputmode="numeric" style="margin-bottom:8px"><button class="pri" id="unlock" style="width:100%" data-t="open"></button></div>
@@ -487,7 +491,7 @@ function itemSugg(){
 function setMsg(k,ok=true){$('msg').textContent=k?t(k):'';$('msg').style.color=ok?'var(--ok)':'var(--bad)'}
 const NEED={bill:'bill',old:'bill',price:'bill',khata:'khata',rem:'khata',rep:'report',exp:'report'};
 const can=f=>window.FEATS===undefined||!!window.FEATS[f];
-function applyLocks(){qa('[data-v]').forEach(b=>b.classList.toggle('locked',!!NEED[b.dataset.v]&&!can(NEED[b.dataset.v])));$('mic').hidden=!can('voice');$('vtext').hidden=!can('voice');if(window.FEATS!==undefined)show(view)}
+function applyLocks(){qa('[data-v]').forEach(b=>b.classList.toggle('locked',!!NEED[b.dataset.v]&&!can(NEED[b.dataset.v])));$('mic').hidden=$('barmic').hidden=!can('voice');$('vtext').hidden=!can('voice');if(window.FEATS!==undefined)show(view)}
 function show(v){view=v;setTimeout(reveal,30);const lk=NEED[v]&&!can(NEED[v]);qa('.view').forEach(s=>s.classList.toggle('on',s.id===(lk?'v-lock':'v-'+v)));if(lk&&window.renderPlans)renderPlans($('lockplans'));qa('[data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));$('more').classList.toggle('on',['rem','exp','price','set'].includes(v));const mb=document.querySelector(`#tabs [data-v=${v}],#sheet [data-v=${v}]`);$('ptitle').replaceChildren(el('span',mb.querySelector('i').textContent),el('span',t(mb.querySelector('span').dataset.t)));$('bar').classList.toggle('on',v==='bill'&&!lk);scrollTo(0,0)}
 function draw(){
  $('items').replaceChildren(...(items.length?items.map((i,x)=>{const d=el('div',null,'row');
@@ -780,35 +784,70 @@ function parseSeg(seg){
  if(!name.length)tk.forEach(w=>{if(numOf(w)==null&&!UNITS.test(w))name.push(w)});
  return{name:name.join(' ').trim(),nums,taka:/টাকা|রুপি/.test(seg),total:/মোট/.test(seg)};
 }
+const COMMON='চাল ডাল আটা ময়দা সুজি তেল সরষের সর্ষের চিনি নুন লবণ ডিম আলু পেঁয়াজ রসুন আদা দুধ দই বিস্কুট সাবান শ্যাম্পু মুড়ি চিঁড়ে চা কফি মশলা হলুদ লঙ্কা জিরে ধনে জল বোতল ঘি মাছ মাংস চিকেন পাউরুটি কেক চকলেট সিগারেট বিড়ি পান গুটখা ব্রাশ পেস্ট ডিটারজেন্ট সার্ফ মোমবাতি দেশলাই গ্যাস খাতা পেন সিমেন্ট রড বালি'.split(' ');
+const VKW={name:/^(নাম|কাস্টমার|খরিদ্দার|কাস্টমারের)$/,phone:/^(মোবাইল|ফোন|নম্বর|নাম্বার|নং)$/,paid:/^(জমা|দিল|দিয়েছে|দিয়েছেন|পেলাম)$/,disc:/^(ছাড়|ডিসকাউন্ট)$/,due:/^(ধার|বাকি|বাকী)$/,full:/^(পুরো|সব|ফুল)$/,item:/^(জিনিস|মাল)$/};
+const SAVEW=/^(সেভ|save|সংরক্ষণ)$/i,PRINTW=/^(প্রিন্ট|print)$/i,WAW=/^(হোয়াটসঅ্যাপ|হোয়াটসঅ্যাপে|হোয়াটসআপ|হোয়াটসআপে|whatsapp)$/i,FILL=/^(করো|করুন|কর|করে|দাও|দিন|দেও|হবে|হলো|হল|হচ্ছে|এর|তো|দিয়ে|পাঠাও|পাঠান|সেন্ড)$/;
+const UPIW=/^(ইউপিআই|upi|অনলাইন|পেটিএম|ফোনপে|জিপে|গুগলপে)$/i,CASHW=/^(নগদ|ক্যাশ|cash)$/i;
+function knownItems(){const set=new Set(COMMON);try{prices().forEach(p=>set.add(String(p.n).split(' ')[0]))}catch(e){}bills.slice(-200).forEach(b=>(b.items||[]).forEach(i=>set.add(String(i.n).split(' ')[0])));return set}
+function digitsOf(ws){return ws.map(w=>{const x=w.replace(/[০-৯]/g,d=>BD.indexOf(d)).replace(/[^\d]/g,'');if(x)return x;const n=NW[w];return n!=null&&Number.isInteger(n)&&n<100?String(n):''}).join('')}
 function applyVoice(text){
- const segs=text.replace(/[।|.]/g,',').split(/\s*(?:,|\sআর\s|\sএবং\s|\sতারপর\s)\s*/).map(x=>x.trim()).filter(Boolean);let added=0;
- segs.forEach(sg=>{
-  const p=parseSeg(sg),n=p.nums;
-  if(/^(নাম|কাস্টমার|খরিদ্দার)/.test(sg)){$('cname').value=sg.replace(/^(নাম|কাস্টমার|খরিদ্দার)(ের|\s)*(নাম)?\s*/,'').trim();return}
-  if(/(মোবাইল|ফোন|নম্বর)/.test(sg)){const d=sg.replace(/[০-৯]/g,x=>BD.indexOf(x)).replace(/\D/g,'');if(d.length>=10){$('cphone').value=d.slice(-10);return}}
-  if(/জমা|দিল|দিয়েছে|পেলাম/.test(sg)&&n.length){$('paid').value=n[n.length-1];return}
-  if(/ছাড়|ডিসকাউন্ট/.test(sg)&&n.length){$('disc').value=n[n.length-1];return}
-  if(!p.name)return;
+ const tk=text.replace(/[।|.,;!?]/g,' , ').split(/\s+/).filter(Boolean);
+ const segs=[];let cur=[],act={save:false,print:false,wa:false},mode=null;
+ const cut=()=>{if(cur.length)segs.push(cur);cur=[]};
+ for(let i=0;i<tk.length;i++){const w=tk[i],nx=tk[i+1]||'',pv=cur[cur.length-1]||'';
+  if(w===','||w==='আর'||w==='এবং'||w==='তারপর'){cut();continue}
+  if(SAVEW.test(w)){act.save=true;while(FILL.test(tk[i+1]||''))i++;cut();continue}
+  if(PRINTW.test(w)){act.print=true;while(FILL.test(tk[i+1]||''))i++;cut();continue}
+  if(WAW.test(w)){act.wa=true;while(FILL.test(tk[i+1]||''))i++;cut();continue}
+  if(UPIW.test(w)||((w==='গুগল'||w==='ফোন'||w==='জি')&&/^পে/.test(nx))){mode='upi';if(/^পে/.test(nx))i++;continue}
+  if(CASHW.test(w)){mode='cash';continue}
+  if(VKW.item.test(w)){cut();continue}
+  const isKw=Object.entries(VKW).some(([k,r])=>k!=='item'&&r.test(w));
+  if(isKw&&cur.length&&!(VKW.full.test(pv)||(VKW.phone.test(pv)&&VKW.phone.test(w))||(VKW.name.test(pv)&&VKW.name.test(w))||(VKW.paid.test(pv)&&VKW.paid.test(w))||(VKW.paid.test(w)&&cur.some(x=>VKW.paid.test(x)||VKW.full.test(x)))))cut();
+  cur.push(w);
+  if(/^(টাকা|টাকার|টাকায়|রুপি|করে)$/.test(w)&&!/^(করে|কেজি|প্রতি|দর|কিলো|লিটার|পিস|জমা|দিল|দিয়েছে)$/.test(nx))cut();
+ }
+ cut();
+ let added=0,pay=null,got=[];const known=knownItems(),queue=[...segs];
+ while(queue.length){const sg=queue.shift(),j=sg.join(' '),h=sg[0];
+  if(VKW.name.test(h)){let ws=sg.slice(1).filter(w=>!FILL.test(w)&&!VKW.name.test(w));let k=ws.findIndex((w,x)=>x>0&&(known.has(w)||numOf(w)!=null));if(k<0&&ws.length&&numOf(ws[0])!=null)k=0;if(k>=0){queue.unshift(ws.slice(k));ws=ws.slice(0,k)}if(ws.length){$('cname').value=ws.join(' ');got.push('নাম')}continue}
+  if(VKW.phone.test(h)){const ws=sg.filter(w=>!VKW.phone.test(w));let d='',k=0;for(;k<ws.length&&d.length<10;k++){const x=digitsOf([ws[k]]);if(!x)break;d+=x}if(k<ws.length)queue.unshift(ws.slice(k));if(d.length>=10){$('cphone').value=d.slice(0,10);got.push('মোবাইল')}continue}
+  const n=parseSeg(j).nums;
+  if(VKW.due.test(h)||(VKW.full.test(h)&&sg.some(w=>VKW.due.test(w)))){pay=n.length&&!VKW.full.test(h)?{due:n[n.length-1]}:{zero:1};continue}
+  if(VKW.full.test(h)){pay={full:1};continue}
+  if(VKW.paid.test(h)||(n.length&&sg.some(w=>/^(জমা|দিল|দিয়েছে)$/.test(w))&&!known.has(h))){if(sg.some(w=>VKW.full.test(w)))pay={full:1};else if(n.length)pay={paid:n[n.length-1]};continue}
+  if(VKW.disc.test(h)){if(n.length){$('disc').value=n[n.length-1];got.push('ছাড়')}continue}
+  const p=parseSeg(j);if(!p.name)continue;const nn=p.nums;
   const pl=prices().find(x=>x.n===p.name)||prices().find(x=>x.n.includes(p.name)||p.name.includes(x.n));
   const nm=pl?pl.n:p.name;let q=1,rt=pl?+pl.r:0;
-  if(n.length>=2){q=n[0];rt=p.total?n[1]/n[0]:n[1]}
-  else if(n.length===1){if(p.taka&&!pl)rt=n[0];else if(p.taka&&pl&&!/কেজি|লিটার|পিস|টা|টি/.test(sg))rt=n[0];else q=n[0]}
+  if(nn.length>=2){q=nn[0];rt=p.total?nn[1]/nn[0]:nn[1]}
+  else if(nn.length===1){if(p.taka&&!pl)rt=nn[0];else if(p.taka&&pl&&!/কেজি|লিটার|পিস|টা|টি/.test(j))rt=nn[0];else q=nn[0]}
   if(rt>0){items.push({n:nm,q,r:Math.round(rt*100)/100});added++}else{$('iname').value=nm;$('qty').value=q;$('rate').focus()}
- });
- draw();toast(added?`🎤 ${added}${t('voiceAdded')}`:t('voiceNone'),!!added);
+ }
+ draw();
+ if(pay){const tt=total();$('paid').value=pay.full?tt:pay.zero?0:pay.due!=null?Math.max(0,tt-pay.due):pay.paid;got.push(pay.zero||pay.due!=null?'ধার':'জমা');draw()}
+ if(mode){pmode=mode;seg('pmode',pmode,v=>pmode=v);got.push(mode==='upi'?'UPI':'নগদ')}
+ if(added)got.unshift(added+'টা জিনিস');
+ toast(got.length?'🎤 '+got.join(' · '):t('voiceNone'),!!got.length);
+ if(typeof stepMarks==='function')stepMarks();
+ if(act.save||act.print||act.wa){if(!items.length){setMsg('needItems',false);return}
+  if(act.print)setTimeout(()=>$('direct').click(),300);else if(act.wa)setTimeout(()=>$('wa').click(),300);else if(saveBill())afterSave()}
 }
 let rec=null;
-$('mic').onclick=()=>{
+function voice(){
  if(!can('voice')){show('bill');return}
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){toast(t('noVoice'),false);return}
  if(rec){rec.stop();return}
- rec=new SR();rec.lang='bn-IN';rec.interimResults=true;rec.maxAlternatives=1;let fin='';
- $('mic').classList.add('live');$('vtext').classList.add('live');$('vtext').textContent=t('listening');
- rec.onresult=e=>{let s='';for(const r of e.results){s+=r[0].transcript;if(r.isFinal)fin=s}$('vtext').textContent='🎤 '+s};
- rec.onerror=e=>{toast(t('noVoice')+' ('+e.error+')',false)};
- rec.onend=()=>{$('mic').classList.remove('live');$('vtext').classList.remove('live');const txt=fin||$('vtext').textContent.replace(/^🎤\s*/,'');rec=null;if(txt&&txt!==t('listening'))applyVoice(txt);setTimeout(()=>{$('vtext').textContent=''},4000)};
+ if(view!=='bill')show('bill');
+ rec=new SR();rec.lang='bn-IN';rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=1;let fin='';
+ const vb=$('vlive');qa('.mic').forEach(m=>m.classList.add('live'));vb.textContent=t('listening');vb.classList.add('on');
+ rec.onresult=e=>{let s='',f='';for(const r of e.results){s+=r[0].transcript+' ';if(r.isFinal)f+=r[0].transcript+' '}fin=f;vb.textContent='🎤 '+s.trim();
+  if(/(সেভ|save|প্রিন্ট|হোয়াটসঅ্যাপ)\s*(করো|করুন|কর|দাও|দিন|পাঠাও)?\s*$/i.test(s.trim())&&f.trim()===s.trim())rec.stop()};
+ rec.onerror=e=>{if(e.error!=='no-speech'&&e.error!=='aborted')toast(t('noVoice')+' ('+e.error+')',false)};
+ rec.onend=()=>{qa('.mic').forEach(m=>m.classList.remove('live'));const txt=(fin||vb.textContent.replace(/^🎤\s*/,'')).trim();rec=null;if(txt&&txt!==t('listening'))applyVoice(txt);setTimeout(()=>vb.classList.remove('on'),3500)};
  rec.start();
-};
+}
+$('mic').onclick=voice;$('barmic').onclick=voice;
 window.applyVoice=applyVoice;
 seg('pmode',pmode,v=>pmode=v);seg('emode',emode,v=>emode=v);show('bill');applyLang();autoUI();applyLocks();
 setTimeout(()=>{maybeDaily();snapDaily()},3500);
