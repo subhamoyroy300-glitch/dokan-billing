@@ -35,7 +35,13 @@ button.go{background:var(--teal);color:#fff}button.stop{background:none;border:1
 .empty{text-align:center;color:var(--mut);padding:24px}
 .cfg{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:12px}.cfg summary{font-weight:700;cursor:pointer;padding:4px 0}.cfg label{display:block}
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.feats{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.feats button{padding:7px 10px;border-radius:20px;font-size:13px;background:none;border:1.5px solid var(--line);color:var(--mut)}.feats button.on{background:#1b8f5520;border-color:var(--ok);color:var(--ok)}
+.feats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px 9px 12px;border-radius:14px;border:1.5px solid var(--line);background:none;color:var(--mut);font-size:13.5px;font-weight:600;text-align:left;cursor:pointer}
+.sw.on{border-color:var(--ok);color:var(--ok);background:#1b8f5514}
+.sw i{flex:none;position:relative;width:44px;height:24px;border-radius:12px;background:#8a99a3;transition:.2s}
+.sw i:after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px #0004}
+.sw.on i{background:var(--ok)}.sw.on i:after{left:23px}
+.sw small{display:block;font-size:10.5px;font-weight:700;opacity:.8}
 .price{margin-top:8px;font-size:13px;color:var(--mut);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.price button{padding:5px 10px;font-size:12px}
 #toast{position:fixed;left:16px;right:16px;bottom:24px;max-width:528px;margin:auto;padding:12px;border-radius:14px;background:#10262e;color:#fff;text-align:center;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none}#toast.on{opacity:1}
 </style>
@@ -90,7 +96,7 @@ function render(){
   else B('৭ দিন ট্রায়াল','',()=>set(a.id,extend(a,7),'৭ দিনের ট্রায়াল চালু'));
   card.append(acts);
   const fs=a.feats||(a.ok?ALL:{}),fr=el('div',null,'feats');
-  FE.forEach(([k,l])=>{const b=el('button',(fs[k]?'✓ ':'✕ ')+l,fs[k]?'on':'');b.onclick=()=>set(a.id,{feats:{...ALL,...Object.fromEntries(FE.map(([x])=>[x,!!fs[x]])),[k]:!fs[k]}},l+(fs[k]?' বন্ধ':' চালু'));fr.append(b)});
+  FE.forEach(([k,l])=>{const b=el('button',null,'sw'+(fs[k]?' on':''));b.innerHTML=`<span>${l}<small>${fs[k]?'ON · চালু':'OFF · বন্ধ'}</small></span><i></i>`;b.onclick=()=>set(a.id,{feats:{...ALL,...Object.fromEntries(FE.map(([x])=>[x,!!fs[x]])),[k]:!fs[k]}},l+(fs[k]?' বন্ধ':' চালু'));fr.append(b)});
   card.append(fr);
   const pr=a.price||{},pe=el('div',null,'price');pe.append(el('span',`দাম: ১ মাস ₹${pr.m??PL.m} · ১ বছর ₹${pr.y??PL.y} · আজীবন ₹${pr.l??PL.l}`+(a.price?' (আলাদা)':'')));
   const eb=el('button','✎ এই দোকানের দাম');eb.onclick=()=>{const v=prompt('এই দোকানের দাম লিখুন: ১ মাস, ১ বছর, আজীবন (কমা দিয়ে)\nখালি রাখলে সবার দাম থাকবে',[pr.m??PL.m,pr.y??PL.y,pr.l??PL.l].join(', '));if(v===null)return;if(!v.trim()){set(a.id,{price:deleteField()},'সবার দাম');return}const[m,y,l]=v.split(/[,\s]+/).map(Number);set(a.id,{price:{m:m||0,y:y||0,l:l||0}},'দাম সেভ হলো')};pe.append(eb);
