@@ -111,7 +111,7 @@ summary::-webkit-details-marker{display:none}
 .gtitle{justify-content:center}.gmsg{white-space:pre-line;margin:0 0 18px}.gacts{display:grid;gap:10px}.gmsg{word-break:break-word}.gacts button{width:100%;padding:14px}
 .mic{margin-left:auto;width:46px;height:46px;padding:0;border-radius:50%;background:linear-gradient(135deg,#0a7e8c,#0b3d4f);color:#fff;font-size:22px;box-shadow:0 6px 16px #0a7e8c55}
 .mic.live{background:#d63a6e;animation:pulse 1s infinite}@keyframes pulse{50%{box-shadow:0 0 0 12px #d63a6e33}}
-.vtext{margin:-4px 0 10px}.vtext.live{color:var(--pink);font-weight:700}
+.vtext{margin:-4px 0 10px}.vtext:empty{display:none}.vtext.live{color:var(--pink);font-weight:700}
 .lockc{text-align:center;padding:24px 16px}.lockic{font-size:48px}.lockc h2{justify-content:center}
 #tabs button.locked i::after,.sbox button.locked i::after{content:"🔒";font-size:11px;position:relative;top:-8px;left:-4px}
 .utr{width:100%;padding:13px 14px;border-radius:14px;border:1.5px solid var(--line,#ccd);font-size:15px;background:transparent;color:inherit}
@@ -180,7 +180,7 @@ summary::-webkit-details-marker{display:none}
  </div>
  <div class="fs" id="fs2">
   <h2><span class="step">2</span><span data-t="items"></span><button id="mic" class="mic" type="button" aria-label="Voice">🎤</button></h2>
-  <p id="vtext" class="m vtext" data-t="voiceHelp"></p>
+  <p id="vtext" class="m vtext"></p>
   <div class="stack">
    <div id="quick" class="sugg"></div>
    <input id="iname" data-tp="itemName" autocomplete="off"><div id="isugg" class="sugg"></div>
@@ -806,7 +806,7 @@ $('mic').onclick=()=>{
  $('mic').classList.add('live');$('vtext').classList.add('live');$('vtext').textContent=t('listening');
  rec.onresult=e=>{let s='';for(const r of e.results){s+=r[0].transcript;if(r.isFinal)fin=s}$('vtext').textContent='🎤 '+s};
  rec.onerror=e=>{toast(t('noVoice')+' ('+e.error+')',false)};
- rec.onend=()=>{$('mic').classList.remove('live');$('vtext').classList.remove('live');const txt=fin||$('vtext').textContent.replace(/^🎤\s*/,'');rec=null;if(txt&&txt!==t('listening'))applyVoice(txt);setTimeout(()=>{$('vtext').textContent=t('voiceHelp')},4000)};
+ rec.onend=()=>{$('mic').classList.remove('live');$('vtext').classList.remove('live');const txt=fin||$('vtext').textContent.replace(/^🎤\s*/,'');rec=null;if(txt&&txt!==t('listening'))applyVoice(txt);setTimeout(()=>{$('vtext').textContent=''},4000)};
  rec.start();
 };
 window.applyVoice=applyVoice;
