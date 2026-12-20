@@ -1,7 +1,7 @@
 import {db,ADMIN,SUPPORT,login,logout,watch,doc,setDoc,getDoc,deleteDoc,onSnapshot,collection} from "./fb.js";
 import {config} from "./firebase-config.js";
 if(config.apiKey==="PASTE")throw new Error("Firebase config not set; running offline");
-const ALL={bill:true,khata:true,report:true,voice:true};
+const ALL={bill:true,khata:true,report:true,voice:true},TRIAL=7*864e5;let PAYREQ=null;
 window.FEATS={};window.PLANS={m:99,y:999,l:2999};
 
 // ---------- login / recharge screen ----------
@@ -36,7 +36,14 @@ function renderPlans(box){
    const open=B(t('payApp'),'pri',()=>{location.href=u});
    kids.push(w,open);
   }
-  kids.push(B('💬 '+t('paidTell'),'wa',()=>window.open(`https://wa.me/${SUPPORT}?text=${encodeURIComponent(`${t('paidMsg')}\n${t('plan')}: ${pick?pick.l:''} — ₹${pick?pick.a:''}\nGmail: ${window.ME||''}\nUTR: `)}`,'_blank')));
+  if(PAYREQ){const d=document.createElement('div');d.className='payok';d.textContent=`✅ ${t('payWait')}\n${PAYREQ.label} — ₹${PAYREQ.amt}${PAYREQ.utr?' · UTR '+PAYREQ.utr:''}`;kids.push(d)}
+  const utr=document.createElement('input');utr.className='utr';utr.inputMode='numeric';utr.placeholder=t('utrPh');utr.maxLength=22;kids.push(utr);
+  kids.push(B('✅ '+t('paidTell'),'wa',async e=>{
+   if(!pick||!uid)return;const btn=e.target;btn.disabled=true;
+   const r={k:pick.k,label:pick.l,amt:pick.a,utr:utr.value.replace(/\s/g,'').slice(0,22),email:window.ME||'',name:ACC.name||'',at:Date.now()};
+   try{await setDoc(doc(db,'payreq',uid),r);toast('✅ '+t('paySent'))}catch(er){toast('⚠️ '+(er.code||er.message),false);btn.disabled=false}
+  }));
+  kids.push(B('💬 '+t('waToo'),'ghost',()=>window.open(`https://wa.me/${SUPPORT}?text=${encodeURIComponent(`${t('paidMsg')}\n${t('plan')}: ${pick?pick.l:''} — ₹${pick?pick.a:''}\nGmail: ${window.ME||''}\nUTR: ${utr.value}`)}`,'_blank')));
   box.replaceChildren(...kids);
  };
  draw();
@@ -65,9 +72,13 @@ function start(){
  },e=>{stop();screen(t('accOff'),why(e,window.ME),[retry(),contact(window.ME||''),out()])}));
 }
 
-let accUnsub=null,planUnsub=null;
+let accUnsub=null,planUnsub=null,payUnsub=null;
+const bar=document.createElement('div');bar.id='trialbar';bar.hidden=true;const hd=document.querySelector('header');hd?hd.after(bar):document.body.prepend(bar);
+bar.onclick=()=>{if(window.show){show('set');setTimeout(()=>document.getElementById('rechb')?.click(),80)}};
+function trialBar(a,valid){const left=a.until?Math.ceil((a.until-Date.now())/864e5):null;bar.hidden=!(valid&&left!=null&&(a.trial||left<=5));if(!bar.hidden)bar.textContent=(a.trial?'🎁 '+t('trialOn'):'⏳ '+t('validTill'))+` · ${left} ${t('daysLeft')} — ${t('recharge')} ›`}
+let last=null;function regate(){if(last)last()}
 watch(async u=>{
- stop();if(accUnsub){accUnsub();accUnsub=null}if(planUnsub){planUnsub();planUnsub=null}
+ stop();if(accUnsub){accUnsub();accUnsub=null}if(planUnsub){planUnsub();planUnsub=null}if(payUnsub){payUnsub();payUnsub=null}PAYREQ=null;bar.hidden=true;
  window.ROLE=null;window.ME=u?.email||null;window.UNTIL=null;window.FEATS={};uid=u?.uid||null;
  if(!u){screen(t('appName'),t('loginMsg'),[B(t('login'),'pri',login)]);return}
  if(load('uid',null)!==u.uid){local('bills',[]);local('pays',[]);bills=[];local('uid',u.uid);history()}
@@ -76,17 +87,20 @@ watch(async u=>{
  planUnsub=onSnapshot(doc(db,'meta','plans'),s=>{window.PLANS={...window.PLANS,...(s.data()||{})}},()=>{});
  const me=doc(db,'accounts',u.uid);
  try{
-  if(!(await getDoc(me)).exists())await setDoc(me,{name:u.displayName||'',email:u.email,ok:false,created:Date.now()});
+  if(!(await getDoc(me)).exists()){const now=Date.now();await setDoc(me,{name:u.displayName||'',email:u.email,ok:true,trial:true,until:now+TRIAL,feats:{...ALL},created:now})}
  }catch(e){screen(t('accOff'),why(e,u.email),[retry(),contact(u.email),out()]);return}
+ payUnsub=onSnapshot(doc(db,'payreq',u.uid),s=>{PAYREQ=s.exists()?s.data():null;regate();const sp=document.getElementById('setplans');if(sp&&sp.children.length)renderPlans(sp)},()=>{});
  accUnsub=onSnapshot(me,s=>{
   const a=ACC=s.data()||{},isAdmin=u.email===ADMIN,valid=isAdmin||(a.ok===true&&(!a.until||a.until>Date.now()));
   window.UNTIL=isAdmin?0:(a.until||0);
   window.FEATS=isAdmin?{...ALL}:(a.feats||(a.ok?{...ALL}:{}));
-  head();if(window.applyLocks)applyLocks();
-  if(valid){gate.hidden=true;start();return}
+  head();if(window.applyLocks)applyLocks();trialBar(a,valid);
+  if(valid){last=null;gate.hidden=true;start();return}
   stop();
-  if(a.ok===true&&a.until&&a.until<=Date.now())screen(t('expired'),`${t('expiredOn')} ${new Date(a.until).toLocaleDateString('en-IN')} · ${u.email}\n${t('rechargeMsg')}`,[out()],true);
+  (last=()=>{
+  if(a.ok===true&&a.until&&a.until<=Date.now())screen(a.trial?t('trialEnd'):t('expired'),`${t('expiredOn')} ${new Date(a.until).toLocaleDateString('en-IN')} · ${u.email}\n${t('rechargeMsg')}`,[out()],true);
   else if(a.ok===false&&a.off)screen(t('accOff'),u.email+'\n'+t('offMsg'),[contact(u.email),out()]);
   else screen(t('waitAcc'),`${u.email}\n${t('rechargeMsg')}`,[out()],true);
+  })();
  },e=>screen(t('accOff'),why(e,u.email),[retry(),contact(u.email),out()]));
 });

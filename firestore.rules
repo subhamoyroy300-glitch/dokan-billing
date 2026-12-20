@@ -11,13 +11,24 @@ service cloud.firestore {
     // Protita dokaner account: malik nije shudhu "ok:false" diye toiri korte pare, chalu/bondho korbe admin
     match /accounts/{uid} {
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
-      allow create: if signedIn() && request.auth.uid == uid && request.resource.data.ok == false
-        && !('until' in request.resource.data);
+      // Notun dokan: hoy "ok:false", noyto nijei 7 diner trial (er beshi noy)
+      allow create: if signedIn() && request.auth.uid == uid && (
+        (request.resource.data.ok == false && !('until' in request.resource.data))
+        || (request.resource.data.ok == true && request.resource.data.trial == true
+            && request.resource.data.until is int
+            && request.resource.data.until <= request.time.toMillis() + 7*86400000 + 3600000));
       allow update, delete: if isAdmin();
     }
 
     // Protita dokaner nijer data: shudhu sei dokan dekhte/likhte pare, admin-o na
     // Plan-er dam ar admin-er UPI: sobai porte pare, shudhu admin bodlate pare
+    // Dokan "taka diyechi" janale ekhane lekha hoy, admin panel-e dekhay
+    match /payreq/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.amt is number && request.resource.data.utr.size() <= 22;
+      allow delete: if isAdmin();
+    }
     match /meta/{id} {
       allow read: if signedIn();
       allow write: if isAdmin();

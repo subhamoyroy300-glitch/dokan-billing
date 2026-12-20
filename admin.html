@@ -33,6 +33,8 @@ button.go{background:var(--teal);color:#fff}button.stop{background:none;border:1
 #in{display:block;width:100%;margin:30vh 0 0;padding:16px;font-size:17px;background:linear-gradient(135deg,#0a7e8c,#0b3d4f);color:#fff;border-radius:16px}
 #app[hidden],#in[hidden]{display:none}
 .empty{text-align:center;color:var(--mut);padding:24px}
+.payreq{margin-top:12px;padding:12px;border-radius:14px;background:#f4b40022;border:1.5px solid #f4b400}.payreq b{display:block;font-size:15px;margin-bottom:4px}.acc.hasreq{box-shadow:0 0 0 2px #f4b400,0 10px 30px #f4b40030}
+.trialall{width:100%;margin:0 0 12px;padding:12px;border-radius:16px;border:1.5px dashed var(--line);background:none;color:inherit;font-weight:700}
 .cfg{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:12px}.cfg summary{font-weight:700;cursor:pointer;padding:4px 0}.cfg label{display:block}
 .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .feats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
@@ -52,6 +54,7 @@ button.go{background:var(--teal);color:#fff}button.stop{background:none;border:1
 <button id="in">Google দিয়ে লগইন</button>
 <div id="app" hidden>
  <div class="stats" id="stats"></div>
+ <button class="trialall" id="trialall">🎁 অপেক্ষায় থাকা সবাইকে ৭ দিন ট্রায়াল দিন</button>
  <details class="cfg" id="cfgbox"><summary>⚙️ প্ল্যানের দাম ও আপনার UPI</summary>
   <label class="m">আপনার UPI আইডি (দোকান এখানে টাকা দেবে)</label><input id="cupi" placeholder="name@okaxis" autocapitalize="off" spellcheck="false">
   <label class="m">নাম (UPI-তে দেখাবে)</label><input id="cname" placeholder="Subhamoy Roy">
@@ -65,35 +68,38 @@ button.go{background:var(--teal);color:#fff}button.stop{background:none;border:1
 </main>
 <div id="toast"></div>
 <script type="module">
-import {db,ADMIN,login,watch,doc,updateDoc,setDoc,deleteField,onSnapshot,collection} from "./fb.js";
+import {db,ADMIN,login,watch,doc,updateDoc,setDoc,deleteDoc,deleteField,onSnapshot,collection} from "./fb.js";
 const $=i=>document.getElementById(i);
 const el=(t,txt,c)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e};
 const ds=ms=>new Date(ms).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
-const D=864e5;let accs=[],filter='all',PL={m:99,y:999,l:2999};
+const D=864e5;let accs=[],filter='all',PL={m:99,y:999,l:2999},REQ={},seen=null;
 const FE=[['bill','🧾 বিল+প্রিন্ট'],['khata','📒 খাতা+রিমাইন্ডার'],['report','📊 রিপোর্ট+খরচ'],['voice','🎤 ভয়েস']],ALL={bill:true,khata:true,report:true,voice:true};
 function toast(s){const e=$('toast');e.textContent=s;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2500)}
 function state(a){if(a.ok===true)return a.until&&a.until<=Date.now()?'exp':'on';return a.off?'off':'wait'}
 const LBL={on:'✅ চালু',wait:'⏳ অপেক্ষায়',exp:'⌛ মেয়াদ শেষ',off:'⛔ বন্ধ'};
 async function set(id,data,msg){try{await updateDoc(doc(db,'accounts',id),data);toast(msg)}catch(e){toast('হলো না: '+e.code)}}
-function extend(a,days){const base=a.ok===true&&a.until&&a.until>Date.now()?a.until:Date.now();return{ok:true,off:false,until:base+days*D,...(a.feats?{}:{feats:ALL})}}
+function extend(a,days,trial){const base=a.ok===true&&a.until&&a.until>Date.now()?a.until:Date.now();return{ok:true,off:false,trial:!!trial,until:base+days*D,...(a.feats?{}:{feats:ALL})}}
+async function approve(a,r){const d=r.k==='l'?{ok:true,off:false,trial:false,until:deleteField(),...(a.feats?{}:{feats:ALL})}:extend(a,r.k==='y'?365:30);try{await updateDoc(doc(db,'accounts',a.id),d);await deleteDoc(doc(db,'payreq',a.id));toast(`✅ ${a.name||a.email}: ${r.label} চালু হলো`)}catch(e){toast('হলো না: '+e.code)}}
+async function reject(a){if(!confirm('এই পেমেন্ট মেলেনি? রিকোয়েস্ট মুছে যাবে।'))return;try{await deleteDoc(doc(db,'payreq',a.id));toast('রিকোয়েস্ট মুছে দেওয়া হলো')}catch(e){toast('হলো না: '+e.code)}}
 const order={wait:0,exp:1,on:2,off:3};
 function render(){
- const c={all:accs.length,on:0,wait:0,exp:0,off:0};accs.forEach(a=>c[state(a)]++);
- $('stats').replaceChildren(...[['মোট দোকান',c.all],['চালু',c.on],['অপেক্ষায়',c.wait]].map(([a,b])=>{const s=el('div',null,'stat');s.append(el('span',a,'m'),el('b',String(b)));return s}));
- $('chips').replaceChildren(...[['all','সব'],['wait','অপেক্ষায়'],['on','চালু'],['exp','মেয়াদ শেষ'],['off','বন্ধ']].map(([k,l])=>{const b=el('button',`${l} (${c[k]})`,k===filter?'on':'');b.onclick=()=>{filter=k;render()};return b}));
+ const c={all:accs.length,on:0,wait:0,exp:0,off:0,pay:0,trial:0};accs.forEach(a=>{c[state(a)]++;if(REQ[a.id])c.pay++;if(a.trial&&state(a)==='on')c.trial++});
+ $('stats').replaceChildren(...[['💰 পেমেন্ট',c.pay],['চালু',c.on],['🎁 ট্রায়াল',c.trial]].map(([a,b])=>{const s=el('div',null,'stat');s.append(el('span',a,'m'),el('b',String(b)));return s}));
+ $('chips').replaceChildren(...[['all','সব'],['pay','💰 পেমেন্ট'],['trial','🎁 ট্রায়াল'],['wait','অপেক্ষায়'],['on','চালু'],['exp','মেয়াদ শেষ'],['off','বন্ধ']].map(([k,l])=>{const b=el('button',`${l} (${c[k]})`,k===filter?'on':'');b.onclick=()=>{filter=k;render()};return b}));
  const q=$('q').value.trim().toLowerCase();
- const list=accs.filter(a=>(filter==='all'||state(a)===filter)&&(!q||((a.name||'')+' '+(a.email||'')).toLowerCase().includes(q))).sort((a,b)=>order[state(a)]-order[state(b)]||(b.created||0)-(a.created||0));
+ const list=accs.filter(a=>(filter==='all'||(filter==='pay'?!!REQ[a.id]:filter==='trial'?(a.trial&&state(a)==='on'):state(a)===filter))&&(!q||((a.name||'')+' '+(a.email||'')).toLowerCase().includes(q))).sort((a,b)=>(!!REQ[b.id]-!!REQ[a.id])||order[state(a)]-order[state(b)]||(b.created||0)-(a.created||0));
  $('list').replaceChildren(...(list.length?list.map(a=>{
   const st=state(a),card=el('div',null,'acc '+st),top=el('div',null,'top'),l=el('div');
   l.append(el('b',a.name||'—'),el('div',a.email,'m'),el('div',`যোগ দিয়েছে ${a.created?ds(a.created):'—'}`+(a.ok===true?` · মেয়াদ ${a.until?ds(a.until):'আজীবন'}`:''),'m'));
-  top.append(l,el('span',LBL[st],'badge'));card.append(top);
+  top.append(l,el('span',(a.trial&&st==='on'?'🎁 ট্রায়াল':LBL[st]),'badge'));card.append(top);
+  const r=REQ[a.id];if(r){card.classList.add('hasreq');const pb=el('div',null,'payreq');pb.append(el('b',`💰 টাকা দিয়েছে বলছে: ${r.label} — ₹${r.amt}`),el('div',`UTR: ${r.utr||'দেয়নি'} · ${new Date(r.at).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}`,'m'),el('div','আপনার UPI অ্যাপে টাকা এসেছে কিনা মিলিয়ে নিন','m'));const pa=el('div',null,'acts');const y=el('button','✅ টাকা পেয়েছি, চালু করুন','go');y.onclick=()=>approve(a,r);const n=el('button','✕ পাইনি','stop');n.onclick=()=>reject(a);pa.append(y,n);pb.append(pa);card.append(pb)}
   const acts=el('div',null,'acts');
   const B=(t,c,f)=>{const b=el('button',t,c);b.onclick=f;acts.append(b)};
   B('+১ মাস','go',()=>set(a.id,extend(a,30),'১ মাস বাড়ানো হলো'));
   B('+১ বছর','go',()=>set(a.id,extend(a,365),'১ বছর বাড়ানো হলো'));
   B('আজীবন','',()=>set(a.id,{ok:true,off:false,until:deleteField(),...(a.feats?{}:{feats:ALL})},'আজীবন চালু হলো'));
   if(a.ok===true)B('বন্ধ','stop',()=>set(a.id,{ok:false,off:true},'অ্যাকাউন্ট বন্ধ হলো'));
-  else B('৭ দিন ট্রায়াল','',()=>set(a.id,extend(a,7),'৭ দিনের ট্রায়াল চালু'));
+  else B('৭ দিন ট্রায়াল','',()=>set(a.id,extend(a,7,true),'৭ দিনের ট্রায়াল চালু'));
   card.append(acts);
   const fs=a.feats||(a.ok?ALL:{}),fr=el('div',null,'feats');
   FE.forEach(([k,l])=>{const b=el('button',null,'sw'+(fs[k]?' on':''));b.innerHTML=`<span>${l}<small>${fs[k]?'ON · চালু':'OFF · বন্ধ'}</small></span><i></i>`;b.onclick=()=>set(a.id,{feats:{...ALL,...Object.fromEntries(FE.map(([x])=>[x,!!fs[x]])),[k]:!fs[k]}},l+(fs[k]?' বন্ধ':' চালু'));fr.append(b)});
@@ -113,6 +119,10 @@ watch(u=>{
  onSnapshot(doc(db,'meta','plans'),s=>{const d=s.data()||{};PL={...PL,...d};['upi','name'].forEach(k=>{if(document.activeElement!==$('c'+k))$('c'+k).value=d[k]||''});['m','y','l'].forEach(k=>{if(document.activeElement!==$('c'+k))$('c'+k).value=PL[k]});if(!d.upi)$('cfgbox').open=true;render()},()=>{});
  $('csave').onclick=async()=>{const d={upi:$('cupi').value.trim(),name:$('cname').value.trim(),m:+$('cm').value||0,y:+$('cy').value||0,l:+$('cl').value||0};if(d.upi&&!/^[\w.\-]+@[\w.\-]+$/.test(d.upi)){toast('UPI আইডি ঠিক নয়');return}try{await setDoc(doc(db,'meta','plans'),d,{merge:true});toast('সেভ হলো');$('cfgbox').open=false}catch(e){toast('হলো না: '+e.code)}};
  onSnapshot(collection(db,'accounts'),s=>{accs=s.docs.map(d=>({id:d.id,...d.data()}));render()},e=>toast('হলো না: '+e.code));
+ onSnapshot(collection(db,'payreq'),s=>{const old=seen;REQ=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));seen=new Set(s.docs.map(d=>d.id+':'+d.data().at));
+  if(old&&[...seen].some(x=>!old.has(x))){toast('💰 নতুন পেমেন্ট এসেছে!');try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}filter='pay'}
+  document.title=(s.size?`(${s.size}) `:'')+'দোকান অ্যাডমিন';render()},e=>toast('পেমেন্ট দেখা যাচ্ছে না: '+e.code+' — rules আপডেট করুন'));
+ $('trialall').onclick=async()=>{const w=accs.filter(a=>state(a)==='wait');if(!w.length){toast('অপেক্ষায় কেউ নেই');return}if(!confirm(w.length+'টা দোকানকে ৭ দিনের ট্রায়াল দেবেন?'))return;for(const a of w)await updateDoc(doc(db,'accounts',a.id),extend(a,7,true)).catch(()=>{});toast(w.length+'টা দোকানে ট্রায়াল চালু')};
 });
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
