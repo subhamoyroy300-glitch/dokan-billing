@@ -11,6 +11,8 @@ function screen(title,msg,buttons){G('.gtitle').textContent=title;G('.gmsg').tex
 const B=(txt,cls,fn)=>{const b=document.createElement('button');b.textContent=txt;b.className=cls;b.onclick=fn;return b};
 const contact=email=>B('💬 '+t('contactUs'),'wa',()=>window.open(`https://wa.me/${SUPPORT}?text=${encodeURIComponent(t('activateMsg')+'\n'+email)}`,'_blank'));
 const out=()=>B(t('logout'),'ghost',()=>logout());
+const retry=()=>B('🔄 '+(t('retry')),'gold',()=>location.reload());
+const why=(e,email)=>`${email||''}\n⚠️ ${e&&(e.code||'')} ${e&&(e.message||e)}`.trim();
 window.appLogout=()=>logout();
 
 // ---------- per-shop storage ----------
@@ -32,7 +34,7 @@ function start(){
  subs=['bills','pays'].map(k=>onSnapshot(collection(db,...path(k)),s=>{
   const a=s.docs.map(d=>d.data()).sort((x,y)=>x.id-y.id);
   local(k,a);if(k==='bills')bills=a;history();
- },e=>{stop();screen(t('accOff'),e.code,[contact(window.ME||''),out()])}));
+ },e=>{stop();screen(t('accOff'),why(e,window.ME),[retry(),contact(window.ME||''),out()])}));
 }
 
 let accUnsub=null;
@@ -47,14 +49,14 @@ watch(async u=>{
  const me=doc(db,'accounts',u.uid);
  try{
   if(!(await getDoc(me)).exists())await setDoc(me,{name:u.displayName||'',email:u.email,ok:false,created:Date.now()});
- }catch(e){screen(t('accOff'),e.code||'',[contact(u.email),out()]);return}
+ }catch(e){screen(t('accOff'),why(e,u.email),[retry(),contact(u.email),out()]);return}
  accUnsub=onSnapshot(me,s=>{
   const a=s.data()||{},isAdmin=u.email===ADMIN,valid=isAdmin||(a.ok===true&&(!a.until||a.until>Date.now()));
   window.UNTIL=isAdmin?0:(a.until||0);head();
   if(valid){gate.hidden=true;start();return}
   stop();
   if(a.ok===true&&a.until&&a.until<=Date.now())screen(t('expired'),`${t('expiredOn')} ${new Date(a.until).toLocaleDateString('en-IN')} · ${u.email}`,[contact(u.email),out()]);
-  else if(a.ok===false&&a.off)screen(t('accOff'),u.email,[contact(u.email),out()]);
+  else if(a.ok===false&&a.off)screen(t('accOff'),u.email+'\n'+t('offMsg'),[contact(u.email),out()]);
   else screen(t('waitAcc'),`${u.email}\n${t('waitAccMsg')}`,[contact(u.email),out()]);
- },e=>screen(t('accOff'),e.code||'',[contact(u.email),out()]));
+ },e=>screen(t('accOff'),why(e,u.email),[retry(),contact(u.email),out()]));
 });
