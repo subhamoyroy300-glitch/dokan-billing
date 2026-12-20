@@ -3,7 +3,7 @@ service cloud.firestore {
   match /databases/{db}/documents {
     function signedIn() { return request.auth != null; }
     function isAdmin() { return signedIn() && request.auth.token.email_verified
-      && request.auth.token.email == 'subhamoyroy2018@gmail.com'; }
+      && request.auth.token.email == 'subhamoyroy300@gmail.com'; }
     function acc() { return get(/databases/$(db)/documents/accounts/$(request.auth.uid)).data; }
     function active() { return isAdmin() || (acc().ok == true
       && (!('until' in acc()) || acc().until == null || acc().until == 0 || acc().until > request.time.toMillis())); }
