@@ -139,6 +139,27 @@ summary::-webkit-details-marker{display:none}
  @keyframes bin{from{transform:translateY(120%)}to{transform:none}}
 }
 @media print{body{padding:0;background:#fff}header,#ptitle,#tabs,#sheet,#bar,.np,#editing{display:none!important}.rv{opacity:1!important;transform:none!important}}
+
+/* ---- ek form, 1-2-3-4 timeline ---- */
+.bform{position:relative;overflow:hidden;padding:20px 16px 6px}
+.bform:before{content:'';position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,transparent,var(--sun),#2ec4b6,transparent);background-size:200% 100%;animation:shim 3.5s linear infinite}
+@keyframes shim{to{background-position:-200% 0}}
+.fs{position:relative;padding:0 0 22px 44px}
+.fs h2{margin-top:0}
+.fs>h2>.step{position:absolute;left:0;top:0;width:30px;height:30px;transition:transform .35s cubic-bezier(.3,1.6,.5,1),background .3s,box-shadow .3s;z-index:1}
+.fs:not(:last-child):after{content:'';position:absolute;left:14px;top:36px;bottom:6px;width:2px;border-radius:2px;background:linear-gradient(var(--sun),rgba(46,196,182,.35));transform-origin:top;transform:scaleY(0);animation:line .7s ease-out forwards}
+.fs:nth-child(2):after{animation-delay:.25s}.fs:nth-child(3):after{animation-delay:.5s}
+@keyframes line{to{transform:scaleY(1)}}
+.bform.in .fs,.bform:not(.rv) .fs{animation:fsIn .55s cubic-bezier(.2,.8,.3,1) both}
+.bform .fs:nth-of-type(2){animation-delay:.12s}.bform .fs:nth-of-type(3){animation-delay:.24s}.bform .fs:nth-of-type(4){animation-delay:.36s}
+@keyframes fsIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+.fs:focus-within>h2>.step{transform:scale(1.18) rotate(0);box-shadow:0 0 0 6px rgba(244,180,0,.22);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(244,180,0,.06)}}
+.fs.done>h2>.step{background:#22b07d;color:#fff;transform:rotate(0)}
+.fs.done>h2>.step:before{content:'✓';position:absolute;inset:0;display:grid;place-items:center;background:#22b07d;border-radius:inherit;animation:pop .35s cubic-bezier(.3,1.8,.5,1)}
+@keyframes pop{from{transform:scale(0)}}
+.fs+.fs{border-top:1px dashed rgba(127,150,160,.22);padding-top:18px}.fs+.fs>h2>.step{top:18px}.fs+.fs:not(:last-child):after{top:54px}
+@media (prefers-reduced-motion:reduce){.bform:before,.fs,.fs:after,.fs>h2>.step{animation:none!important}.fs:after{transform:none}}
 </style>
 </head>
 <body>
@@ -151,12 +172,13 @@ summary::-webkit-details-marker{display:none}
 <section class="view on" id="v-bill">
  <div id="odbanner"></div>
  <div id="editing"><span id="editlbl"></span><button class="ghost mini" id="canceledit" data-t="cancelEdit"></button></div>
- <div class="card">
+ <div class="card bform">
+ <div class="fs" id="fs1">
   <h2><span class="step">1</span><span data-t="customer"></span></h2>
   <div class="g"><input id="cname" data-tp="custName" autocomplete="off"><input id="cphone" data-tp="mobile" inputmode="tel"></div>
   <div id="csugg" class="sugg"></div><div id="front" class="m" style="margin-top:8px"></div>
  </div>
- <div class="card">
+ <div class="fs" id="fs2">
   <h2><span class="step">2</span><span data-t="items"></span><button id="mic" class="mic" type="button" aria-label="Voice">🎤</button></h2>
   <p id="vtext" class="m vtext" data-t="voiceHelp"></p>
   <div class="stack">
@@ -166,7 +188,7 @@ summary::-webkit-details-marker{display:none}
   </div>
   <div id="items" style="margin-top:8px"></div>
  </div>
- <div class="card">
+ <div class="fs" id="fs3">
   <h2><span class="step">3</span><span data-t="payment"></span></h2>
   <div class="g"><label><span class="m" data-t="discount"></span><input id="disc" type="number" min="0" step="any"></label><label><span class="m" data-t="paid"></span><input id="paid" type="number" min="0" step="any"></label></div>
   <div style="margin-top:8px"><span class="m" data-t="payMode"></span><div class="seg" id="pmode"></div></div>
@@ -176,12 +198,13 @@ summary::-webkit-details-marker{display:none}
    <div id="acc" class="m"></div>
   </div>
  </div>
- <div class="card np">
+ <div class="fs np" id="fs4">
   <h2><span class="step">4</span><span data-t="finish"></span></h2>
   <div class="g"><button class="pri" id="save" data-t="save"></button><button class="wa" id="wa" data-t="whatsapp"></button></div>
   <div class="g" style="margin-top:8px"><button class="gold" id="direct" data-t="print"></button><button class="ghost" id="new" data-t="newB"></button></div>
   <p id="msg" role="status"></p>
   <div id="qrbox"></div>
+ </div>
  </div>
 </section>
 
@@ -789,6 +812,12 @@ $('mic').onclick=()=>{
 window.applyVoice=applyVoice;
 seg('pmode',pmode,v=>pmode=v);seg('emode',emode,v=>emode=v);show('bill');applyLang();autoUI();applyLocks();
 setTimeout(()=>{maybeDaily();snapDaily()},3500);
+
+// ধাপ শেষ হলে ✓
+function stepMarks(){const v=x=>($(x)?.value||'').trim();const f=(i,ok)=>$('fs'+i)?.classList.toggle('done',!!ok);
+ f(1,v('cname')||v('cphone'));f(2,typeof items!=='undefined'&&items.length);f(3,v('paid')||v('disc'))}
+document.addEventListener('input',stepMarks);document.addEventListener('click',()=>setTimeout(stepMarks,60));
+if($('items'))new MutationObserver(stepMarks).observe($('items'),{childList:true,subtree:true});
 </script>
 <script type="module" src="sync.js"></script>
 </body>
